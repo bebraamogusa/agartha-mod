@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " L ",
+    "LHL",
+    " L "
+  ],
+  "key": {
+    "L": "agartha:solar_alloy",
+    "H": "agartha:crystal_heart"
+  },
+  "result": {
+    "id": "agartha:return_ring",
+    "count": 1
+  }
+}

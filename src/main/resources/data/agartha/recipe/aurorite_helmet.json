@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "MCM"
+  ],
+  "key": {
+    "M": "agartha:aurorite_shard",
+    "C": "agartha:solarite_ingot"
+  },
+  "result": {
+    "id": "agartha:aurorite_helmet",
+    "count": 1
+  }
+}

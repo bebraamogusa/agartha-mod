@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "agartha:celestial_roof_tiles"
+  },
+  "result": {
+    "id": "agartha:celestial_roof_slab",
+    "count": 6
+  }
+}

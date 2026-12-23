@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:amethyst_block",
+    "minecraft:cyan_dye"
+  ],
+  "result": {
+    "id": "agartha:aurorite",
+    "count": 1
+  }
+}

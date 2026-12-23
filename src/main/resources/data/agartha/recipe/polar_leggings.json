@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "MCM",
+    "M M"
+  ],
+  "key": {
+    "M": "minecraft:leather",
+    "C": "agartha:aurorite_shard"
+  },
+  "result": {
+    "id": "agartha:polar_leggings",
+    "count": 1
+  }
+}

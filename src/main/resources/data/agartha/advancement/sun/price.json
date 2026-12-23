@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:sun/last_guardian",
+  "display": {
+    "icon": {
+      "id": "minecraft:written_book"
+    },
+    "title": {
+      "translate": "advancement.agartha.sun.price.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.sun.price.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}

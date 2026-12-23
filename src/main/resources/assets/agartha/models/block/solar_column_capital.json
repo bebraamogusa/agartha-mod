@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "agartha:block/solar_column_top",
+    "top": "agartha:block/solar_column_top",
+    "side": "agartha:block/solar_column_capital"
+  }
+}

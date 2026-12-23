@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:cut_copper",
+    "minecraft:cut_copper",
+    "minecraft:cut_copper",
+    "minecraft:cut_copper",
+    "minecraft:cyan_dye"
+  ],
+  "result": {
+    "id": "agartha:ancient_bronze",
+    "count": 4
+  }
+}

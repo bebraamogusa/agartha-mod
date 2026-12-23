@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:calcite",
+    "minecraft:quartz_block"
+  ],
+  "result": {
+    "id": "agartha:agarthan_marble",
+    "count": 2
+  }
+}

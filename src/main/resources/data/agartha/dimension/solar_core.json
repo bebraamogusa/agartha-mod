@@ -1,0 +1,22 @@
+{
+  "type": "agartha:solar_core",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "agartha:solar_core_arena",
+      "features": true,
+      "lakes": false,
+      "structure_overrides": [],
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:deepslate",
+          "height": 34
+        }
+      ]
+    }
+  }
+}

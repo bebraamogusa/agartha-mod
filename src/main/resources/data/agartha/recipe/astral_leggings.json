@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LDL",
+    "LEL",
+    "L L"
+  ],
+  "key": {
+    "L": "agartha:solar_alloy",
+    "D": "agartha:star_dust",
+    "E": "agartha:aurora_essence"
+  },
+  "result": {
+    "id": "agartha:astral_leggings",
+    "count": 1
+  }
+}

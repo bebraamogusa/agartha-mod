@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "agartha:polished_agarthan_marble",
+  "result": {
+    "id": "agartha:agarthan_bricks",
+    "count": 1
+  }
+}

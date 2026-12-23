@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " AS",
+    "H S",
+    " AS"
+  ],
+  "key": {
+    "A": "agartha:aurorite_shard",
+    "H": "agartha:crystal_heart",
+    "S": "minecraft:string"
+  },
+  "result": {
+    "id": "agartha:aurora_bow",
+    "count": 1
+  }
+}

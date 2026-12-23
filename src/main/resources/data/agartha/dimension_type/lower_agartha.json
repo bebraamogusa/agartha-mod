@@ -1,0 +1,33 @@
+{
+  "ambient_light": 0.08,
+  "attributes": {
+    "minecraft:gameplay/bed_rule": {
+      "can_set_spawn": "never",
+      "can_sleep": "never"
+    },
+    "minecraft:gameplay/respawn_anchor_works": false,
+    "minecraft:visual/ambient_light_color": "#666e84",
+    "minecraft:visual/sky_light_factor": 0,
+    "minecraft:visual/fog_color": "#172344",
+    "minecraft:visual/fog_start_distance": 36,
+    "minecraft:visual/fog_end_distance": 94,
+    "minecraft:visual/sky_color": "#090e24"
+  },
+  "cardinal_light": "default",
+  "coordinate_scale": 1,
+  "has_ceiling": true,
+  "has_ender_dragon_fight": false,
+  "has_fixed_time": true,
+  "has_skylight": false,
+  "height": 128,
+  "infiniburn": "#minecraft:infiniburn_overworld",
+  "logical_height": 128,
+  "min_y": 0,
+  "monster_spawn_block_light_limit": 7,
+  "monster_spawn_light_level": {
+    "type": "minecraft:uniform",
+    "max_inclusive": 7,
+    "min_inclusive": 0
+  },
+  "skybox": "none"
+}

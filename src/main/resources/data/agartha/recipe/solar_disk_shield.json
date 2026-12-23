@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SLS",
+    "LHL",
+    " S "
+  ],
+  "key": {
+    "L": "agartha:solar_alloy",
+    "H": "agartha:crystal_heart",
+    "S": "agartha:solarite_ingot"
+  },
+  "result": {
+    "id": "agartha:solar_disk_shield",
+    "count": 1
+  }
+}

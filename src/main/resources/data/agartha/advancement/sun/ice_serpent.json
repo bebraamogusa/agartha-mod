@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:sun/eclipse",
+  "display": {
+    "icon": {
+      "id": "agartha:winter_fang"
+    },
+    "title": {
+      "translate": "advancement.agartha.sun.ice_serpent.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.sun.ice_serpent.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "rewards": {
+    "experience": 125
+  }
+}

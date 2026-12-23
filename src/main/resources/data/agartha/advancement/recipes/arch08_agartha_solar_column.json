@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:solar_column"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:solar_column_base",
+      "agartha:solar_column_capital"
+    ]
+  }
+}

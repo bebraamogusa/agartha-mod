@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "agartha:block/runic_tile"
+    },
+    "powered=true": {
+      "model": "agartha:block/runic_tile_down"
+    }
+  }
+}

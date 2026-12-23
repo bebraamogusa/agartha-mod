@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:gilded_agarthan_marble"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:gilded_agarthan_marble_stairs",
+      "agartha:gilded_agarthan_marble_stairs_from_gilded_agarthan_marble_stonecutting",
+      "agartha:gilded_agarthan_marble_slab",
+      "agartha:gilded_agarthan_marble_slab_from_gilded_agarthan_marble_stonecutting",
+      "agartha:gilded_agarthan_marble_wall",
+      "agartha:gilded_agarthan_marble_wall_from_gilded_agarthan_marble_stonecutting"
+    ]
+  }
+}

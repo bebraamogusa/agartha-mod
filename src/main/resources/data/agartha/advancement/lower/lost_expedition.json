@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:lower/whisper_of_crystals",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "lower.agartha.title.vii"
+    },
+    "description": {
+      "translate": "lower.agartha.desc.vii"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "found": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "found"
+    ]
+  ],
+  "rewards": {
+    "experience": 40
+  }
+}

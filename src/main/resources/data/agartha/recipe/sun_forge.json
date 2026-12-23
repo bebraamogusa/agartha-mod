@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "BSB",
+    "BFB",
+    "MMM"
+  ],
+  "key": {
+    "B": "agartha:ancient_bronze",
+    "S": "agartha:solarite_ingot",
+    "F": "minecraft:furnace",
+    "M": "agartha:agarthan_marble"
+  },
+  "result": {
+    "id": "agartha:sun_forge",
+    "count": 1
+  }
+}

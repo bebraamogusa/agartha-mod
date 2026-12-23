@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:hearth/beacons",
+  "display": {
+    "icon": {
+      "id": "agartha:aurorite_shard"
+    },
+    "title": {
+      "translate": "lower.agartha.title.vi"
+    },
+    "description": {
+      "translate": "lower.agartha.desc.vi"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "explored": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "explored"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

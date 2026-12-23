@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "agartha:star_sand"
+  ],
+  "result": {
+    "id": "agartha:star_dust",
+    "count": 1
+  }
+}

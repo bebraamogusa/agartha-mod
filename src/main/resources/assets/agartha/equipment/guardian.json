@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:guardian"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "agartha:guardian"
+      }
+    ]
+  }
+}

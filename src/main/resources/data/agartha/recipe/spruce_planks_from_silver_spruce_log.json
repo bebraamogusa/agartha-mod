@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:silver_spruce_log"
+  ],
+  "result": {
+    "id": "minecraft:spruce_planks",
+    "count": 4
+  }
+}

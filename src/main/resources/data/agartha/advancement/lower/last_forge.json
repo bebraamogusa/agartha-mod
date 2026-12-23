@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:lower/forgotten_names",
+  "display": {
+    "icon": {
+      "id": "agartha:crystal_heart"
+    },
+    "title": {
+      "translate": "lower.agartha.title.x"
+    },
+    "description": {
+      "translate": "lower.agartha.desc.x"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "repaired": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "repaired"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

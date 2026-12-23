@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:agarthan_bricks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:agarthan_brick_stairs",
+      "agartha:agarthan_brick_stairs_from_agarthan_bricks_stonecutting",
+      "agartha:agarthan_brick_slab",
+      "agartha:agarthan_brick_slab_from_agarthan_bricks_stonecutting",
+      "agartha:agarthan_brick_wall",
+      "agartha:agarthan_brick_wall_from_agarthan_bricks_stonecutting"
+    ]
+  }
+}

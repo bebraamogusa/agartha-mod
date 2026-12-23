@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "D D",
+    "LEL"
+  ],
+  "key": {
+    "L": "agartha:solar_alloy",
+    "D": "agartha:star_dust",
+    "E": "agartha:aurora_essence"
+  },
+  "result": {
+    "id": "agartha:astral_boots",
+    "count": 1
+  }
+}

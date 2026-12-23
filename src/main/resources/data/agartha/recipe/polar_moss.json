@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:moss_carpet",
+    "minecraft:glowstone_dust"
+  ],
+  "result": {
+    "id": "agartha:polar_moss",
+    "count": 1
+  }
+}

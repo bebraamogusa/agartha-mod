@@ -1,0 +1,41 @@
+{
+  "parent": "agartha:hearth/feast",
+  "display": {
+    "icon": {
+      "id": "minecraft:elytra"
+    },
+    "title": {
+      "translate": "trail.agartha.title4"
+    },
+    "description": {
+      "translate": "trail.agartha.step10"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "west": {
+      "trigger": "minecraft:impossible"
+    },
+    "east": {
+      "trigger": "minecraft:impossible"
+    },
+    "crown": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "west"
+    ],
+    [
+      "east"
+    ],
+    [
+      "crown"
+    ]
+  ],
+  "rewards": {
+    "experience": 150
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "agartha:block/sun_forge"
+    },
+    "facing=east": {
+      "model": "agartha:block/sun_forge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "agartha:block/sun_forge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "agartha:block/sun_forge",
+      "y": 270
+    }
+  }
+}

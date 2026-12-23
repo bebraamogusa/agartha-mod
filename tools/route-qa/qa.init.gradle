@@ -1,0 +1,39 @@
+gradle.projectsEvaluated {
+    rootProject.neoForge.runs.configureEach {
+        gameDirectory = rootProject.file("build/qa-" + name)
+    }
+}
+
+allprojects {
+    afterEvaluate {
+        def compileQA = tasks.register("qaCompile", JavaCompile) {
+            source = fileTree("tools/route-qa") { include "*.java" }
+            classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+            destinationDirectory = file("build/qa/classes")
+            javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+        }
+        tasks.register("qaJar", Jar) {
+            archiveFileName = "routeqa.jar"
+            destinationDirectory = file("build/qa")
+            from(compileQA.flatMap { it.destinationDirectory })
+            from("tools/route-qa/resources")
+        }
+    }
+}
+allprojects {
+    afterEvaluate {
+        def compileChecks = tasks.register("compileGardenChecks", JavaCompile) {
+            source = fileTree("tools/route-qa/headless") { include "*.java" }
+            classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+            destinationDirectory = file("build/qa/headless")
+            javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) }
+        }
+        def jarChecks = tasks.register("jarGardenChecks", Jar) {
+            archiveFileName = "gardenchecks.jar"
+            destinationDirectory = file("build/qa-gameTestServer/mods")
+            from(compileChecks.flatMap { it.destinationDirectory })
+            from("tools/route-qa/headless/resources")
+        }
+        tasks.named("runGameTestServer").configure { dependsOn(jarChecks) }
+    }
+}

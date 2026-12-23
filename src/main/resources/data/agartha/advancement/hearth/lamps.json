@@ -1,0 +1,35 @@
+{
+  "parent": "agartha:hearth/market",
+  "display": {
+    "icon": {
+      "id": "minecraft:sea_lantern"
+    },
+    "title": {
+      "translate": "hearth.agartha.lamps"
+    },
+    "description": {
+      "translate": "hearth.agartha.lamps.desc"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "east": {
+      "trigger": "minecraft:impossible"
+    },
+    "west": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "east"
+    ],
+    [
+      "west"
+    ]
+  ],
+  "rewards": {
+    "experience": 25
+  }
+}

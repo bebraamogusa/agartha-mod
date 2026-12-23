@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "agartha:block/sun_forge_side",
+    "south": "agartha:block/sun_forge_side",
+    "east": "agartha:block/sun_forge_side",
+    "west": "agartha:block/sun_forge_side",
+    "up": "agartha:block/sun_forge_top",
+    "north": "agartha:block/sun_forge_front",
+    "particle": "agartha:block/sun_forge_front"
+  }
+}

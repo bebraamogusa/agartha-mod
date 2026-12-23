@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "agartha:celestial_roof_tiles",
+  "result": {
+    "id": "agartha:celestial_roof_stairs",
+    "count": 1
+  }
+}

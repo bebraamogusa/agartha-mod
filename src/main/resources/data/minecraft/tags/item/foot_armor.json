@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:polar_boots",
+    "agartha:solarite_boots",
+    "agartha:aurorite_boots",
+    "agartha:guardian_boots",
+    "agartha:astral_boots"
+  ]
+}

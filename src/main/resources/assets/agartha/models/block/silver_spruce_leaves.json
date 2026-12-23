@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "agartha:block/silver_spruce_leaves"
+  }
+}

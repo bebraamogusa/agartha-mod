@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "agartha:block/altar_of_aurora"
+    },
+    "facing=east": {
+      "model": "agartha:block/altar_of_aurora",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "agartha:block/altar_of_aurora",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "agartha:block/altar_of_aurora",
+      "y": 270
+    }
+  }
+}

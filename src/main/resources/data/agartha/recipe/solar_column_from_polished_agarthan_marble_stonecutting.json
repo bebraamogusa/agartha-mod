@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "agartha:polished_agarthan_marble",
+  "result": {
+    "id": "agartha:solar_column",
+    "count": 1
+  }
+}

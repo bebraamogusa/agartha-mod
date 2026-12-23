@@ -1,0 +1,49 @@
+{
+  "attributes": {
+    "minecraft:visual/fog_color": "#77715c",
+    "minecraft:visual/sky_color": "#292347"
+  },
+  "carvers": [],
+  "downfall": 0.5,
+  "effects": {
+    "water_color": "#83c5d3",
+    "grass_color": "#cdc27b",
+    "foliage_color": "#bcbf89",
+    "dry_foliage_color": "#dfd1a1"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "agartha:aurora_ores"
+    ],
+    [],
+    [],
+    [
+      "agartha:silver_forest_grove",
+      "agartha:crystal_cave_entrance",
+      "agartha:frozen_lake_ruins",
+      "agartha:solar_field_bloom",
+      "agartha:island_observatory",
+      "agartha:frontier_trail"
+    ],
+    []
+  ],
+  "has_precipitation": true,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.7
+}

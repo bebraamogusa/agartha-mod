@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "agartha:gilded_agarthan_marble",
+  "result": {
+    "id": "agartha:gilded_agarthan_marble_stairs",
+    "count": 1
+  }
+}

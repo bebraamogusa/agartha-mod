@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "agartha:agarthan_bricks"
+  },
+  "result": {
+    "id": "agartha:agarthan_brick_stairs",
+    "count": 4
+  }
+}

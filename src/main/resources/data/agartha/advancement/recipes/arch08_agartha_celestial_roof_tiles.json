@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:celestial_roof_tiles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:celestial_roof_stairs",
+      "agartha:celestial_roof_stairs_from_celestial_roof_tiles_stonecutting",
+      "agartha:celestial_roof_slab",
+      "agartha:celestial_roof_slab_from_celestial_roof_tiles_stonecutting"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:polar_chestplate",
+    "agartha:solarite_chestplate",
+    "agartha:aurorite_chestplate",
+    "agartha:guardian_chestplate",
+    "agartha:astral_chestplate"
+  ]
+}

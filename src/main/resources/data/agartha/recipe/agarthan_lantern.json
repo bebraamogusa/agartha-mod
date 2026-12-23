@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:lantern",
+    "minecraft:amethyst_shard",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "agartha:agarthan_lantern",
+    "count": 1
+  }
+}

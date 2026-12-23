@@ -1,0 +1,56 @@
+{
+  "parent": "agartha:archive/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_shard"
+    },
+    "title": {
+      "translate": "archive.agartha.people"
+    },
+    "description": {
+      "translate": "archive.agartha.people.desc"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "guide": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "entity": {
+          "type": "agartha:guide"
+        }
+      }
+    },
+    "healer": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "entity": {
+          "type": "agartha:healer"
+        }
+      }
+    },
+    "seer": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "entity": {
+          "type": "agartha:seer"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "guide"
+    ],
+    [
+      "healer"
+    ],
+    [
+      "seer"
+    ]
+  ],
+  "rewards": {
+    "experience": 40
+  }
+}

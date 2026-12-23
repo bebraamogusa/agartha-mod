@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "W W",
+    "WEW",
+    "AWA"
+  ],
+  "key": {
+    "W": "minecraft:blue_wool",
+    "E": "agartha:aurora_essence",
+    "A": "agartha:aurorite_shard"
+  },
+  "result": {
+    "id": "agartha:aurora_cloak",
+    "count": 1
+  }
+}

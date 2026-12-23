@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "agartha:block/resonator_side",
+    "south": "agartha:block/resonator_side",
+    "east": "agartha:block/resonator_side",
+    "west": "agartha:block/resonator_side",
+    "up": "agartha:block/resonator_top",
+    "north": "agartha:block/resonator_front_active",
+    "particle": "agartha:block/resonator_front_active"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "parent": "agartha:lower/city_under_city",
+  "display": {
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "lower.agartha.title.ix"
+    },
+    "description": {
+      "translate": "lower.agartha.desc.ix"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "ruins": {
+      "trigger": "minecraft:impossible"
+    },
+    "crypt": {
+      "trigger": "minecraft:impossible"
+    },
+    "archive": {
+      "trigger": "minecraft:impossible"
+    },
+    "restored": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "ruins"
+    ],
+    [
+      "crypt"
+    ],
+    [
+      "archive"
+    ],
+    [
+      "restored"
+    ]
+  ],
+  "rewards": {
+    "experience": 65
+  }
+}

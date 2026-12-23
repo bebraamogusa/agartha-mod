@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.7,
+  "group": "solarite_ingot",
+  "ingredient": "agartha:raw_solarite",
+  "result": {
+    "id": "agartha:solarite_ingot"
+  }
+}

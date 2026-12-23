@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:polished_agarthan_marble",
+    "minecraft:gold_nugget",
+    "minecraft:blue_dye"
+  ],
+  "result": {
+    "id": "agartha:star_mosaic",
+    "count": 1
+  }
+}

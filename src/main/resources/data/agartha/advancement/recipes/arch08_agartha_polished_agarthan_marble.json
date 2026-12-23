@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:polished_agarthan_marble"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:agarthan_bricks",
+      "agartha:gilded_agarthan_marble",
+      "agartha:solar_column",
+      "agartha:runic_tile",
+      "agartha:star_mosaic",
+      "agartha:agarthan_bricks_from_polished_agarthan_marble_stonecutting",
+      "agartha:solar_column_from_polished_agarthan_marble_stonecutting",
+      "agartha:polished_agarthan_marble_stairs",
+      "agartha:polished_agarthan_marble_stairs_from_polished_agarthan_marble_stonecutting",
+      "agartha:polished_agarthan_marble_slab",
+      "agartha:polished_agarthan_marble_slab_from_polished_agarthan_marble_stonecutting",
+      "agartha:polished_agarthan_marble_wall",
+      "agartha:polished_agarthan_marble_wall_from_polished_agarthan_marble_stonecutting"
+    ]
+  }
+}

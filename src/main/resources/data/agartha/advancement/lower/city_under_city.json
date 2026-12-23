@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:lower/lost_expedition",
+  "display": {
+    "icon": {
+      "id": "minecraft:lantern"
+    },
+    "title": {
+      "translate": "lower.agartha.title.viii"
+    },
+    "description": {
+      "translate": "lower.agartha.desc.viii"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "descended": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "descended"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

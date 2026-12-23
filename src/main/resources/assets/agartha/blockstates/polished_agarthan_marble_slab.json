@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/polished_agarthan_marble_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/polished_agarthan_marble"
+    },
+    "type=top": {
+      "model": "agartha:block/polished_agarthan_marble_slab_top"
+    }
+  }
+}

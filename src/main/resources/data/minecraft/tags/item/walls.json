@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:agarthan_marble_wall",
+    "agartha:polished_agarthan_marble_wall",
+    "agartha:agarthan_brick_wall",
+    "agartha:gilded_agarthan_marble_wall"
+  ]
+}

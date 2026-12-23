@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:sun/heart",
+  "display": {
+    "icon": {
+      "id": "agartha:astral_core"
+    },
+    "title": {
+      "translate": "advancement.agartha.sun.last_guardian.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.sun.last_guardian.description"
+    },
+    "frame": "challenge",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "rewards": {
+    "experience": 175
+  }
+}

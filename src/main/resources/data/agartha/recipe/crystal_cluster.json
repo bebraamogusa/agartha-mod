@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:aurorite",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "agartha:crystal_cluster",
+    "count": 1
+  }
+}

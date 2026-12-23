@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "SCS",
+    " A "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "S": "agartha:star_dust",
+    "C": "minecraft:clock",
+    "A": "agartha:solarite_ingot"
+  },
+  "result": {
+    "id": "agartha:solar_clock",
+    "count": 1
+  }
+}

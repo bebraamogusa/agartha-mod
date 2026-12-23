@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:astral"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "agartha:astral"
+      }
+    ]
+  }
+}

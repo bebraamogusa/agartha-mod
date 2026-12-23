@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "agartha:agarthan_marble"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "agartha:agarthan_marble_slab",
+    "count": 6
+  }
+}

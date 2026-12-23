@@ -1,0 +1,7 @@
+{
+  "type": "agartha:city",
+  "biomes": ["agartha:agartha"],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CBC",
+    "ARA",
+    "CBC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "B": "agartha:ancient_bronze",
+    "A": "agartha:aurorite_shard",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "agartha:resonator",
+    "count": 1
+  }
+}

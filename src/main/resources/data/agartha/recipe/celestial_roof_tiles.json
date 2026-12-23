@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:deepslate_tiles",
+    "minecraft:deepslate_tiles",
+    "minecraft:deepslate_tiles",
+    "minecraft:deepslate_tiles",
+    "minecraft:blue_dye",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "agartha:celestial_roof_tiles",
+    "count": 4
+  }
+}

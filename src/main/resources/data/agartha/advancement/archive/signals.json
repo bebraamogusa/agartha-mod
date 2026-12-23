@@ -1,0 +1,47 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:sea_lantern"
+    },
+    "title": {
+      "translate": "archive.agartha.signals"
+    },
+    "description": {
+      "translate": "archive.agartha.signals.desc"
+    },
+    "announce_to_chat": false,
+    "frame": "challenge"
+  },
+  "criteria": {
+    "arrival": {
+      "trigger": "minecraft:impossible"
+    },
+    "gate": {
+      "trigger": "minecraft:impossible"
+    },
+    "garden": {
+      "trigger": "minecraft:impossible"
+    },
+    "rim": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "arrival"
+    ],
+    [
+      "gate"
+    ],
+    [
+      "garden"
+    ],
+    [
+      "rim"
+    ]
+  ],
+  "parent": "agartha:archive/root",
+  "rewards": {
+    "experience": 75
+  }
+}

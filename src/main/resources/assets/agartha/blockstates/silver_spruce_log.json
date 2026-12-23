@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "agartha:block/silver_spruce_log"
+    },
+    "axis=z": {
+      "model": "agartha:block/silver_spruce_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "agartha:block/silver_spruce_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

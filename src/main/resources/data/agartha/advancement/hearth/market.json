@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:archive/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald"
+    },
+    "title": {
+      "translate": "hearth.agartha.market"
+    },
+    "description": {
+      "translate": "hearth.agartha.market.desc"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "trade": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "trade"
+    ]
+  ],
+  "rewards": {
+    "experience": 10
+  }
+}

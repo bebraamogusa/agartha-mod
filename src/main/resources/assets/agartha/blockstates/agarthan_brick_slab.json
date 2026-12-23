@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/agarthan_brick_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/agarthan_bricks"
+    },
+    "type=top": {
+      "model": "agartha:block/agarthan_brick_slab_top"
+    }
+  }
+}

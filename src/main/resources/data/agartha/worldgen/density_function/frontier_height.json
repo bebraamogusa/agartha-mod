@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "agartha:frontier_height",
+    "input": "agartha:base_height"
+  }
+}

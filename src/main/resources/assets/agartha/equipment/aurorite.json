@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "agartha:aurorite"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "agartha:aurorite"
+      }
+    ]
+  }
+}

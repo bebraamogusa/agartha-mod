@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:packed_ice",
+    "minecraft:amethyst_shard"
+  ],
+  "result": {
+    "id": "agartha:eternal_ice",
+    "count": 1
+  }
+}

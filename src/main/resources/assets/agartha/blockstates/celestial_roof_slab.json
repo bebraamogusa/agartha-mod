@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/celestial_roof_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/celestial_roof_tiles"
+    },
+    "type=top": {
+      "model": "agartha:block/celestial_roof_slab_top"
+    }
+  }
+}

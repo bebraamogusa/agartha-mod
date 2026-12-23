@@ -1,0 +1,145 @@
+### Python ###
+__pycache__/
+.venv/
+.uv-cache/
+
+### Node ###
+node_modules/
+.npm-cache/
+
+### Gradle ###
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/**/build/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/**/out/
+
+.run/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.eclipse/
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/**/bin/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### Minecraft Modding ###
+run/
+!**/src/**/run/
+**/src/generated/**/.cache/
+repo/
+!**/src/**/repo/
+
+# Private workspace and operator configuration
+/.notes/
+/.cortexkit/
+/opencode.json
+/plan.md
+/plan-city-texture.md
+/AGENTS.local.md
+/.codex/
+/.local/
+/private/
+/local/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*credentials*.json
+*secrets*.json
+secrets/
+credentials/
+local.properties
+gradle-local.properties
+
+# Local game profiles, generated outputs and real saves
+/logs/
+/run-*/
+/repo/
+/qa/
+/screenshots/
+/resourcepacks/
+/shaderpacks/
+/mods/
+/crash-reports/
+**/saves/
+**/worlds/
+**/crash-reports/
+**/screenshots/
+**/logs/
+**/backups/
+**/session.lock
+**/level.dat
+**/level.dat_old
+*.mca
+*.mcr
+*.log
+*.hprof
+*.tmp
+*.bak
+*.zip
+*.7z
+*.tar
+*.gz
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+*.pyc
+*.pyo
+Thumbs.db
+Desktop.ini
+
+# Private working docs, raw QA reports and plans. Publish explicit curated docs only.
+/docs/*
+!/docs/REFERENCES.md
+!/docs/RELEASE-0.13.0.md
+!/docs/agartha-art-style.md
+
+# Development tools: publish only reviewed portable sources. Local tool clones,
+# experimental/commercial can studies and generated result files stay private.
+/tools/*
+!/tools/AuroraAtlas.java
+!/tools/ResidentArt.java
+!/tools/FaunaArt.py
+!/tools/ExtraFaunaArt.py
+!/tools/FaunaArt010.py
+!/tools/generate_ritual.py
+!/tools/route-qa/
+/tools/route-qa/profile/
+
+# Never publish photo-derived private editions or reference artwork, even if copied
+# out of build/. The public runtime texture white_monster.png is the original
+# fictional Polar Ultra 01 asset, so its established path must stay tracked.
+**/Agartha-White-Private*
+**/white_monster_private*
+**/white-monster-private*
+**/private_brand*/
+**/brand_references/
+**/reference_photos/
+*.bbmodel
+
+# CI runs are intentionally local; public releases require manual verification.
+/.github/workflows/

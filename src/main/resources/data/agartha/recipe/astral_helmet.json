@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LDL",
+    "LEL"
+  ],
+  "key": {
+    "L": "agartha:solar_alloy",
+    "D": "agartha:star_dust",
+    "E": "agartha:aurora_essence"
+  },
+  "result": {
+    "id": "agartha:astral_helmet",
+    "count": 1
+  }
+}

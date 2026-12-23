@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:hearth/lamps",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_apple"
+    },
+    "title": {
+      "translate": "hearth.agartha.feast"
+    },
+    "description": {
+      "translate": "hearth.agartha.feast.desc"
+    },
+    "frame": "goal",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "gift": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "gift"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

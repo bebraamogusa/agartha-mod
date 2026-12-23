@@ -1,0 +1,150 @@
+package com.agartha.worldgen;
+
+import com.agartha.worldgen.Citadel.Zig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
+
+/**
+ * The citadel piece: one column at a time, fixed order, so every write is a pure function of (x, y, z)
+ * and pieces emitted from the mod-16 grid can overlap without fighting.
+ */
+public final class CityPiece extends StructurePiece {
+    public static final BoundingBox BOX = new BoundingBox(-124, 78, -156, 124, 180, 240);
+    public static final BlockPos CENTER = new BlockPos(BOX.getCenter().getX(), Citadel.FLOOR, BOX.getCenter().getZ());
+
+    // Existing serialized pieces without a marker keep the original materials.
+    private final int paletteVersion;
+
+    private static final Ziggurat[] ZIGGURATS = new Ziggurat[Citadel.ZIGGURATS.length];
+    private static final Spire[] SPIRES = new Spire[Citadel.SPIRES.length];
+
+    static {
+        for (int i = 0; i < Citadel.ZIGGURATS.length; i++) {
+            ZIGGURATS[i] = new Ziggurat(Citadel.ZIGGURATS[i]);
+        }
+        for (int i = 0; i < Citadel.SPIRES.length; i++) {
+            SPIRES[i] = new Spire(Citadel.SPIRES[i]);
+        }
+    }
+
+    public CityPiece(BoundingBox box) {
+        super(AgarthaWorldgen.CITY_PIECE.get(), 0, box);
+        setOrientation(null);
+        this.paletteVersion = 1;
+    }
+
+    public CityPiece(CompoundTag tag) {
+        super(AgarthaWorldgen.CITY_PIECE.get(), tag);
+        this.paletteVersion = tag.getIntOr("agartha_palette", 0);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+        tag.putInt("agartha_palette", paletteVersion);
+    }
+
+    @Override
+    public void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator, RandomSource random,
+                            BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
+        Column column = new Column(level, chunkBB, paletteVersion == 1);
+        int minX = Math.max(chunkBB.minX(), boundingBox.minX());
+        int maxX = Math.min(chunkBB.maxX(), boundingBox.maxX());
+        int minZ = Math.max(chunkBB.minZ(), boundingBox.minZ());
+        int maxZ = Math.min(chunkBB.maxZ(), boundingBox.maxZ());
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                column.at(x, z);
+                pave(column, x, z);
+                boolean occupied = Causeway.covers(x,z);
+                for (Ziggurat ziggurat : ZIGGURATS) {
+                    if (ziggurat.covers(x, z)) {
+                        occupied = true;
+                        ziggurat.column(column, x, z);
+                    }
+                }
+                Dawn.relief(column,x,z);
+                for (Spire spire : SPIRES) {
+                    if (spire.covers(x, z)) {
+                        occupied = true;
+                        spire.column(column, x, z);
+                    }
+                }
+                if (Causeway.covers(x, z)) {
+                    Causeway.column(column, x, z);
+                }
+                if (!occupied && !Homes.column(column,x,z) && !Dawn.street(column,x,z) && !WinterQuarter.pavilion(column,x,z)) WinterQuarter.landscape(column,x,z);
+            }
+        }
+        Garden.generate(level, chunkBB);
+        Archive.generate(level, chunkBB);
+        WinterQuarter.settle(level, chunkBB);
+        for (Zig zig : Citadel.ZIGGURATS) {
+            int roomR = zig.roomR(0);
+            chest(level, chunkBB, new BlockPos(zig.cx() + roomR - 2, Citadel.FLOOR + 1, zig.cz() + roomR - 2),
+                zig.r() > 40 ? BuiltInLootTables.DESERT_PYRAMID : BuiltInLootTables.IGLOO_CHEST);
+        }
+        chest(level, chunkBB, new BlockPos(-11, Citadel.FLOOR + 1, 220), BuiltInLootTables.DESERT_PYRAMID);
+        chest(level, chunkBB, new BlockPos(11, Citadel.FLOOR + 1, 220), BuiltInLootTables.IGLOO_CHEST);
+    }
+
+    private void chest(WorldGenLevel level, BoundingBox clip, BlockPos pos, ResourceKey<LootTable> loot) {
+        createChest(level, clip, RandomSource.create(pos.asLong()), pos, loot, null);
+    }
+
+    private static void pave(Column c, int x, int z) {
+        boolean plaza = Math.abs(x) <= 36 && z >= -44 && z <= 8;
+        boolean axis = Math.abs(x) <= 6 && z >= -46 && z <= 8;
+        boolean apron = Math.abs(x) <= 26 && z >= 8 && z <= 118;
+        if (!plaza && !axis && !apron) {
+            return;
+        }
+        c.set(Citadel.FLOOR, x % 12 == 0 || z % 12 == 0 ? Citadel.BLUE : Citadel.BRICKS);
+    }
+
+    /** One world column of the citadel, written top-down through a single reusable position. */
+    public static final class Column {
+        private final WorldGenLevel level;
+        private final BoundingBox clip;
+        private final boolean modernPalette;
+        private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        private int x;
+        private int z;
+
+        private Column(WorldGenLevel level, BoundingBox clip, boolean modernPalette) {
+            this.level = level;
+            this.clip = clip;
+            this.modernPalette = modernPalette;
+        }
+
+        boolean modernPalette() {
+            return modernPalette;
+        }
+
+        void at(int x, int z) {
+            this.x = x;
+            this.z = z;
+        }
+
+        void set(int y, BlockState state) {
+            pos.set(x, y, z);
+            if (clip.isInside(pos)) {
+                level.setBlock(pos, state, 2);
+            }
+        }
+    }
+}
+
+
+

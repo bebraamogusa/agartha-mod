@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "ASA",
+    "GCG",
+    "MMM"
+  ],
+  "key": {
+    "A": "agartha:aurorite_shard",
+    "S": "agartha:solarite_ingot",
+    "G": "minecraft:gold_ingot",
+    "C": "minecraft:amethyst_block",
+    "M": "agartha:polished_agarthan_marble"
+  },
+  "result": {
+    "id": "agartha:altar_of_aurora",
+    "count": 1
+  }
+}

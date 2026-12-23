@@ -1,0 +1,55 @@
+{
+  "ritual": {
+    "subtitle": "subtitles.agartha.ritual",
+    "sounds": [
+      {
+        "name": "agartha:ritual",
+        "stream": true
+      }
+    ]
+  },
+  "down_under": {
+    "subtitle": "subtitles.agartha.ritual",
+    "sounds": [
+      {
+        "name": "agartha:ritual",
+        "type": "event"
+      }
+    ]
+  },
+  "arrival": {
+    "subtitle": "subtitles.agartha.ritual",
+    "sounds": [
+      {
+        "name": "agartha:arrival"
+      }
+    ]
+  },
+  "plateau_wind": {
+    "subtitle": "subtitles.agartha.plateau_wind",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.idle_air",
+        "type": "event"
+      }
+    ]
+  },
+  "arch_chime": {
+    "subtitle": "subtitles.agartha.arch_chime",
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event"
+      }
+    ]
+  },
+  "garden_hum": {
+    "subtitle": "subtitles.agartha.garden_hum",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event"
+      }
+    ]
+  }
+}

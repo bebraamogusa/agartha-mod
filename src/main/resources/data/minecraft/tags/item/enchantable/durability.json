@@ -1,0 +1,32 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:dawn_blade",
+    "agartha:polar_star_spear",
+    "agartha:aurora_bow",
+    "agartha:helion_hammer",
+    "agartha:aurorite_staff",
+    "agartha:twilight_dagger",
+    "agartha:solar_disk_shield",
+    "agartha:polar_helmet",
+    "agartha:polar_chestplate",
+    "agartha:polar_leggings",
+    "agartha:polar_boots",
+    "agartha:solarite_helmet",
+    "agartha:solarite_chestplate",
+    "agartha:solarite_leggings",
+    "agartha:solarite_boots",
+    "agartha:aurorite_helmet",
+    "agartha:aurorite_chestplate",
+    "agartha:aurorite_leggings",
+    "agartha:aurorite_boots",
+    "agartha:guardian_helmet",
+    "agartha:guardian_chestplate",
+    "agartha:guardian_leggings",
+    "agartha:guardian_boots",
+    "agartha:astral_helmet",
+    "agartha:astral_chestplate",
+    "agartha:astral_leggings",
+    "agartha:astral_boots"
+  ]
+}

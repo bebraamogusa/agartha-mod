@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_marble": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:agarthan_marble"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_marble"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:agarthan_marble_stairs",
+      "agartha:agarthan_marble_stairs_from_agarthan_marble_stonecutting",
+      "agartha:agarthan_marble_slab",
+      "agartha:agarthan_marble_slab_from_agarthan_marble_stonecutting",
+      "agartha:agarthan_marble_wall",
+      "agartha:agarthan_marble_wall_from_agarthan_marble_stonecutting"
+    ]
+  }
+}

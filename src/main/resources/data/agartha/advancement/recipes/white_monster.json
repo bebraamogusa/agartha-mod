@@ -1,0 +1,9 @@
+{
+  "criteria": {
+    "crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "minecraft:amethyst_shard"}]}
+    }
+  },
+  "rewards": {"recipes": ["agartha:white_monster"]}
+}

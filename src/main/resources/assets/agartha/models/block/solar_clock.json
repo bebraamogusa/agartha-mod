@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "agartha:block/solar_clock_top",
+    "bottom": "agartha:block/solar_clock_side",
+    "side": "agartha:block/solar_clock_side"
+  }
+}

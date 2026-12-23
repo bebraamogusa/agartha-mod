@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " H ",
+    "HCH",
+    " G "
+  ],
+  "key": {
+    "H": "agartha:sun_heart",
+    "C": "agartha:astral_core",
+    "G": "agartha:solar_alloy"
+  },
+  "result": {
+    "id": "agartha:sun_crown",
+    "count": 1
+  }
+}

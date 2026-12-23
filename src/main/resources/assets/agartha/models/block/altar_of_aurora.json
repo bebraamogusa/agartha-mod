@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "agartha:block/altar_of_aurora_side",
+    "south": "agartha:block/altar_of_aurora_side",
+    "east": "agartha:block/altar_of_aurora_side",
+    "west": "agartha:block/altar_of_aurora_side",
+    "up": "agartha:block/altar_of_aurora_top",
+    "north": "agartha:block/altar_of_aurora_front",
+    "particle": "agartha:block/altar_of_aurora_front"
+  }
+}

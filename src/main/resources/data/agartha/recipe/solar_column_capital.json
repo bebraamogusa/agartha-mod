@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "G",
+    "C"
+  ],
+  "key": {
+    "C": "agartha:solar_column",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "agartha:solar_column_capital",
+    "count": 1
+  }
+}

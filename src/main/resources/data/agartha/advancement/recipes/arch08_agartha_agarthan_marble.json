@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:agarthan_marble"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:polished_agarthan_marble",
+      "agartha:polished_agarthan_marble_from_agarthan_marble_stonecutting",
+      "agartha:chiseled_agarthan_marble_from_agarthan_marble_stonecutting"
+    ]
+  }
+}

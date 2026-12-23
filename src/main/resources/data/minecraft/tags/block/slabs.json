@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:agarthan_marble_slab",
+    "agartha:polished_agarthan_marble_slab",
+    "agartha:agarthan_brick_slab",
+    "agartha:gilded_agarthan_marble_slab",
+    "agartha:celestial_roof_slab"
+  ]
+}

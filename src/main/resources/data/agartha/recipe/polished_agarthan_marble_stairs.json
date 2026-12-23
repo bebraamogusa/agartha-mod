@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "agartha:polished_agarthan_marble"
+  },
+  "result": {
+    "id": "agartha:polished_agarthan_marble_stairs",
+    "count": 4
+  }
+}

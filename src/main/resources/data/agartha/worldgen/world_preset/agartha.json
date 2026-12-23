@@ -1,0 +1,100 @@
+{
+  "dimensions": {
+    "agartha:agartha": {
+      "type": "agartha:agartha",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "agartha:frontier",
+          "city": "agartha:agartha",
+          "silver_forest": "agartha:silver_forest",
+          "crystal_caves": "agartha:crystal_caves",
+          "frozen_lake": "agartha:frozen_lake",
+          "solar_fields": "agartha:solar_fields",
+          "floating_islands": "agartha:floating_islands"
+        },
+        "settings": "agartha:frontier"
+      }
+    },
+    "minecraft:overworld": {
+      "type": "minecraft:overworld",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:overworld"
+        },
+        "settings": "minecraft:overworld"
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:the_end"
+        },
+        "settings": "minecraft:end"
+      }
+    },
+    "minecraft:the_nether": {
+      "type": "minecraft:the_nether",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:multi_noise",
+          "preset": "minecraft:nether"
+        },
+        "settings": "minecraft:nether"
+      }
+    },
+    "agartha:lower_agartha": {
+      "type": "agartha:lower_agartha",
+      "generator": {
+        "type": "minecraft:flat",
+        "settings": {
+          "biome": "agartha:lower_agartha",
+          "lakes": false,
+          "features": true,
+          "structure_overrides": [],
+          "layers": [
+            {
+              "height": 1,
+              "block": "minecraft:bedrock"
+            },
+            {
+              "height": 62,
+              "block": "minecraft:deepslate"
+            },
+            {
+              "height": 1,
+              "block": "minecraft:bedrock"
+            }
+          ]
+        }
+      }
+    },
+    "agartha:solar_core": {
+      "type": "agartha:solar_core",
+      "generator": {
+        "type": "minecraft:flat",
+        "settings": {
+          "biome": "agartha:solar_core_arena",
+          "features": true,
+          "lakes": false,
+          "structure_overrides": [],
+          "layers": [
+            {
+              "block": "minecraft:bedrock",
+              "height": 1
+            },
+            {
+              "block": "minecraft:deepslate",
+              "height": 34
+            }
+          ]
+        }
+      }
+    }
+  }
+}

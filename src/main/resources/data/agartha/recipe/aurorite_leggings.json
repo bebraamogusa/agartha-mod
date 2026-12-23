@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "MMM",
+    "MCM",
+    "M M"
+  ],
+  "key": {
+    "M": "agartha:aurorite_shard",
+    "C": "agartha:solarite_ingot"
+  },
+  "result": {
+    "id": "agartha:aurorite_leggings",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "agartha:polar_helmet",
+    "agartha:solarite_helmet",
+    "agartha:aurorite_helmet",
+    "agartha:guardian_helmet",
+    "agartha:astral_helmet"
+  ]
+}

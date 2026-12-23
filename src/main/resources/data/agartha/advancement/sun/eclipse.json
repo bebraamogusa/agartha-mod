@@ -1,0 +1,29 @@
+{
+  "parent": "agartha:lower/last_forge",
+  "display": {
+    "icon": {
+      "id": "agartha:solar_clock"
+    },
+    "title": {
+      "translate": "advancement.agartha.sun.eclipse.title"
+    },
+    "description": {
+      "translate": "advancement.agartha.sun.eclipse.description"
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "complete"
+    ]
+  ],
+  "rewards": {
+    "experience": 75
+  }
+}
