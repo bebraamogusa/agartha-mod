@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/ancient_bronze_tile_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/ancient_bronze_tiles"
+    },
+    "type=top": {
+      "model": "agartha:block/ancient_bronze_tile_slab_top"
+    }
+  }
+}

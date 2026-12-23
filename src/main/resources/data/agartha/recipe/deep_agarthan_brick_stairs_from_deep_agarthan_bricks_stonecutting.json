@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "agartha:deep_agarthan_bricks",
+  "result": {
+    "id": "agartha:deep_agarthan_brick_stairs",
+    "count": 1
+  }
+}

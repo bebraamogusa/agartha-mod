@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:agarthan_lantern"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:aurora_cage_lantern",
+      "agartha:sun_cage_lantern"
+    ]
+  }
+}

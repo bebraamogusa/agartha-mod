@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "agartha:block/aurora_cage_lantern"
+    },
+    "hanging=true": {
+      "model": "agartha:block/aurora_cage_lantern_hanging"
+    }
+  }
+}

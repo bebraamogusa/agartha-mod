@@ -4,15 +4,15 @@
 
 An atmospheric exploration and adventure mod for Minecraft Java Edition. Journey into a fictional hidden civilization beneath the world: follow an illuminated ice causeway to a monumental citadel, meet its inhabitants, restore forgotten machinery and uncover the mystery of its inner sun.
 
-**Current version: 0.13.0 · Minecraft 26.1.2 · NeoForge 26.1.2.109 · MIT**
+**Current version: 1.0.0-rc.1 (pre-release) · Minecraft 26.1.2 · NeoForge 26.1.2.109 · MIT**
 
 ## What is inside
 
 - Three connected dimensions: Agartha, Lower Agartha and the Solar Core.
 - An inhabited arctic city with markets, ten resident professions, monumental architecture, a garden, an archive and a structured story.
 - Five frontier regions: Silver Forest, Crystal Caves, Frozen Lake, Solar Fields and Floating Islands.
-- Six friendly or neutral animal species with distinctive interactions, plus six hostile creatures in the underground chapters.
-- Original architectural blocks, minerals, energy machinery, tools, weapons, armor and artifacts.
+- Ten friendly or neutral animal species, including four new frontier species, plus six hostile creatures in the underground chapters.
+- Original architectural blocks (including 27 new decor IDs), minerals, energy machinery, tools, weapons, armor and artifacts.
 - Thirteen narrative chapters, three major boss encounters and five timed world events.
 - Custom client sky, sound and dimensional-transition effects; English and Russian localization.
 
@@ -21,7 +21,7 @@ Agartha is a fictional adventure inspired by subterranean-world literature and m
 ## Install and play
 
 1. Install Minecraft Java Edition **26.1.2** with **NeoForge 26.1.2.109**. Use Java 25; keep the server and client on matching versions.
-2. Download `agartha-0.13.0.jar` from the [GitHub Releases](../../releases) page and put it in your profile's `mods/` directory. No separate shader pack or additional mod is required by the declared dependencies.
+2. Download `agartha-1.0.0-rc.1.jar` from the [GitHub Releases](../../releases) page and put it in your profile's `mods/` directory. No separate shader pack or additional mod is required by the declared dependencies.
 3. Start with a new world, or back up an existing world before upgrading. In a survival crafting grid combine a glass bottle, sugar, a snowball and an amethyst shard to craft **Polar Ultra 01**. Drink it to enter Agartha.
 4. Follow the lights to the settlement. Use `/agartha quests` for the journal, `/agartha frontier` for directions and `/agartha reputation` to check your standing. The deeper story is introduced as you progress.
 5. Use `/agartha return` to leave the current realm safely when eligible. From Lower Agartha or the Solar Core it returns you to the preceding realm first, without overwriting the original surface return point.
@@ -32,7 +32,7 @@ The public can is the fictional **Polar Ultra 01**, not an official energy-drink
 
 The mod targets the exact Minecraft version above. Do not mix JARs from different releases in one profile. New terrain, ores and generated structures appear in newly generated chunks; existing terrain is not retroactively regenerated. Back up saves before upgrades and do not downgrade a world after entering new dimensions or using new registry content.
 
-This is an actively developed **0.x** release. The latest artifact passed 50 required headless GameTests, but a full ordinary-client walkthrough and visual check of the new 0.11–0.13 content, and an actual older-world upgrade through the final 0.13 client, have not been completed. See [0.13.0 verification and limitations](docs/RELEASE-0.13.0.md) before reporting compatibility.
+This is a **1.0.0 release candidate**, not stable 1.0.0. The exact artifact passed 57 required headless GameTests; ordinary-client visual verification, a full updated client route, and comprehensive old-world/multiplayer compatibility checks remain outstanding. Extra headless side checks are reported separately. See [1.0.0-rc.1 verification and limitations](docs/RELEASE-1.0.0-rc.1.md) before reporting compatibility.
 
 ## Build from source
 
@@ -43,10 +43,11 @@ Install a Java 25 JDK and use the included Gradle 9.2.1 wrapper. From the reposi
 .\gradlew.bat build --stacktrace
 ```
 
-On Linux/macOS, substitute `./gradlew` for `.\gradlew.bat`. The output is `build/libs/agartha-0.13.0.jar` for this checkout.
+On Linux/macOS, substitute `./gradlew` for `.\gradlew.bat`. The output is `build/libs/agartha-1.0.0-rc.1.jar` for this checkout.
 
-For local development, `runClient` and `runServer` are available through the wrapper; use a disposable profile/world, not your personal saves. The project declares a GameTestServer run configuration. The full historical regression suite was run using additional isolated QA fixtures; a clean source checkout and a successful compilation are **not** by themselves proof that all 50 checks have run. GitHub Actions runs a build-only check on main and pull requests; gameplay verification and release approval remain manual.
+For local development, `runClient` and `runServer` are available through the wrapper; use a disposable profile/world, not your personal saves. The project declares a GameTestServer run configuration. The full historical regression suite was run using additional isolated QA fixtures; a clean source checkout and a successful compilation are **not** by themselves proof that all 57 checks have run. GitHub Actions runs a build-only check on main and pull requests; gameplay verification and release approval remain manual.
 
+- [Release candidate verification](docs/RELEASE-1.0.0-rc.1.md)
 - [Changelog](CHANGELOG.md)
 - [Contributing and release policy](CONTRIBUTING.md)
 - [References and asset provenance](docs/REFERENCES.md)
@@ -57,6 +58,8 @@ For local development, `runClient` and `runServer` are available through the wra
 **Агарта** — атмосферный мод о вымышленной подземной цивилизации. Исследуйте ледяную столицу, её жителей и пять удалённых регионов; развивайте репутацию, восстанавливайте древние технологии и постепенно раскрывайте историю из тринадцати глав. Последние главы ведут в Нижнюю Агарту и к Солнечному Ядру.
 
 Для Minecraft Java 26.1.2 нужен NeoForge 26.1.2.109. Установите один JAR в папку `mods` выбранного профиля. Создайте Polar Ultra 01 из бутылочки, сахара, снежка и осколка аметиста, выпейте напиток и следуйте по освещённой дороге. `/agartha quests` открывает журнал, `/agartha frontier` подсказывает направления, `/agartha return` помогает вернуться. Перед обновлением сделайте резервную копию мира.
+
+Версия 1.0.0-rc.1 является предварительной: 57 обязательных серверных GameTest пройдены, но полноценная визуальная проверка в обычном клиенте и замеры FPS ещё не выполнялись.
 
 ## License
 

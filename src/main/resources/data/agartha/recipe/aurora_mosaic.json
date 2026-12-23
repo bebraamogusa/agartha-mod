@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:star_mosaic",
+    "agartha:aurorite_shard"
+  ],
+  "result": {
+    "id": "agartha:aurora_mosaic",
+    "count": 1
+  }
+}

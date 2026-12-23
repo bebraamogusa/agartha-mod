@@ -2,6 +2,16 @@
 
 Changes are listed newest first. Historical entries describe verified development artifacts, not necessarily public Git tags or releases. The initial public source snapshot matches 0.13.0.
 
+## 1.0.0-rc.1 - Release candidate
+
+- Added 27 decorative blocks/items, 40 crafting/stonecutting recipes and 13 recipe-book unlock groups.
+- Added Crystal Moth, Glassfin, Winter Hare and Cloud Ray, with eight persistent landmark-gated habitats and original redesigned UV artwork.
+- Refined quest hints, route HUD/particles, road grading and wayside markers; added a constrained fallback for certain old fixed-biome expedition locations.
+- Extended resident stock migration, dungeon rewards, star dust crafting and equipment/encounter balance. Existing registry IDs and Chapters I-XIII remain.
+- Preserved the fictional Polar Ultra 01 public can art.
+
+**Verification:** clean pinned build and 57/57 required headless GameTests on the exact artifact. Extra side checks are reported separately. Ordinary-client visual/complete-route and FPS checks remain outstanding. This is a **pre-release**, not stable 1.0.0; see [release evidence](docs/RELEASE-1.0.0-rc.1.md).
+
 ## 0.13.0 — Solar Core
 
 - Introduced Chapters XI–XIII: defend the city, challenge the Solar Core and uncover its final records.
@@ -49,3 +59,4 @@ The following SHA-256 values identify the locally verified distribution binaries
 | 0.11.0 | `agartha-0.11.0.jar` | 5,125,428 | `e4abad7fa591aa434d347343dd0b614d09d172fee4505758f9b8af62cf38af5e` |
 | 0.12.0 | `agartha-0.12.0.jar` | 5,283,082 | `67fe55e63502afc7f494b022123aaa30025ee5f296afa45f1cea9797ff66f5e7` |
 | 0.13.0 | `agartha-0.13.0.jar` | 5,569,703 | `f3b56dc68ce374c95a193f1aecc14468b300dbd2f783f6b6e828803c928d6835` |
+| 1.0.0-rc.1 | `agartha-1.0.0-rc.1.jar` | 5,734,203 | `8567a897fc4e7e9f51e40efb90b046fa0c538c03d4fd723d6e78387a24a25ceb` |

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "agartha:carved_frieze",
+  "result": {
+    "id": "agartha:carved_frieze_slab",
+    "count": 2
+  }
+}

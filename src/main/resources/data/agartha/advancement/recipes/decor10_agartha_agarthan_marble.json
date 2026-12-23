@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:agarthan_marble"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:deep_agarthan_bricks",
+      "agartha:frosted_marble_tiles_from_agarthan_marble_stonecutting"
+    ]
+  }
+}

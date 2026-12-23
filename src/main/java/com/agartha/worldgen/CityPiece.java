@@ -58,6 +58,7 @@ public final class CityPiece extends StructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator, RandomSource random,
                             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
+        if (redundantOverlap(manager, chunkPos)) return;
         Column column = new Column(level, chunkBB, paletteVersion == 1);
         int minX = Math.max(chunkBB.minX(), boundingBox.minX());
         int maxX = Math.min(chunkBB.maxX(), boundingBox.maxX());
@@ -67,7 +68,8 @@ public final class CityPiece extends StructurePiece {
             for (int z = minZ; z <= maxZ; z++) {
                 column.at(x, z);
                 pave(column, x, z);
-                boolean occupied = Causeway.covers(x,z);
+                boolean causeway = Causeway.covers(x,z);
+                boolean occupied = causeway;
                 for (Ziggurat ziggurat : ZIGGURATS) {
                     if (ziggurat.covers(x, z)) {
                         occupied = true;
@@ -81,7 +83,7 @@ public final class CityPiece extends StructurePiece {
                         spire.column(column, x, z);
                     }
                 }
-                if (Causeway.covers(x, z)) {
+                if (causeway) {
                     Causeway.column(column, x, z);
                 }
                 if (!occupied && !Homes.column(column,x,z) && !Dawn.street(column,x,z) && !WinterQuarter.pavilion(column,x,z)) WinterQuarter.landscape(column,x,z);
@@ -97,6 +99,26 @@ public final class CityPiece extends StructurePiece {
         }
         chest(level, chunkBB, new BlockPos(-11, Citadel.FLOOR + 1, 220), BuiltInLootTables.DESERT_PYRAMID);
         chest(level, chunkBB, new BlockPos(11, Citadel.FLOOR + 1, 220), BuiltInLootTables.IGLOO_CHEST);
+    }
+
+    // At z = +/-8 both grid starts can reference this chunk. The reference
+    // position is the same for both, so identify the actual piece by identity.
+    // Use only starts already required for this generation pass. Never suppress
+    // a lone writer, an older palette or a custom/partial structure.
+    private boolean redundantOverlap(StructureManager manager, ChunkPos pos) {
+        if (Math.abs(pos.z()) != 8 || paletteVersion != 1 || !BOX.equals(boundingBox)) return false;
+        var starts = manager.startsForStructure(pos, structure -> structure instanceof CityStructure);
+        if (starts.size() != 2) return false;
+        boolean origin = false, secondary = false;
+        for (var start : starts) {
+            var pieces = start.getPieces();
+            if (start.getChunkPos().x() != 0 || pieces.size() != 1 ||
+                !(pieces.getFirst() instanceof CityPiece other) || other.paletteVersion != 1 ||
+                !BOX.equals(other.getBoundingBox())) return false;
+            if (start.getChunkPos().z() == 0 && other != this) origin = true;
+            if (start.getChunkPos().z() == 2 * pos.z() && other == this) secondary = true;
+        }
+        return origin && secondary;
     }
 
     private void chest(WorldGenLevel level, BoundingBox clip, BlockPos pos, ResourceKey<LootTable> loot) {

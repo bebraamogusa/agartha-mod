@@ -35,6 +35,7 @@ final class Trail {
     static List<BlockPos> path(ClientLevel level,BlockPos start,BlockPos goal) {
         var open=new PriorityQueue<Step>(Comparator.comparingInt(Step::estimate));
         var visited=new HashSet<BlockPos>();
+        var cheapest=new HashMap<BlockPos,Integer>();
         Step best=new Step(start,null,0,0);
         open.add(best);
         double distance=start.distSqr(goal);
@@ -49,6 +50,8 @@ final class Trail {
                 var next=walk(level,pos,dir);
                 if(next==null || visited.contains(next)) continue;
                 int cost=step.cost()+1+Math.abs(next.getY()-pos.getY());
+                if(cheapest.getOrDefault(next,Integer.MAX_VALUE)<=cost)continue;
+                cheapest.put(next,cost);
                 open.add(new Step(next,step,cost,cost+next.distManhattan(goal)*2));
             }
         }

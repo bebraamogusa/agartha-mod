@@ -40,9 +40,11 @@ public final class SunRelicItem extends Item {
             var mobs=p.level().getEntitiesOfClass(Monster.class,box,m->m.isAlive()&&!(m instanceof SunBoss)&&!m.isAlliedTo(p)&&p.hasLineOfSight(m)&&m.distanceToSqr(p)<=36);
             if(mobs.isEmpty())return InteractionResult.FAIL;
             for(var m:mobs.stream().limit(12).toList()){
-                m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,100,2));m.setTicksFrozen(Math.max(m.getTicksFrozen(),80));
+                m.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,120,3));
+                m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,120,0));
+                m.setTicksFrozen(Math.max(m.getTicksFrozen(),80));
             }
-            p.level().sendParticles(ParticleTypes.SNOWFLAKE,p.getX(),p.getY()+.7,p.getZ(),28,2,.5,2,.025);cooldown=600;
+            p.level().sendParticles(ParticleTypes.SNOWFLAKE,p.getX(),p.getY()+.7,p.getZ(),28,2,.5,2,.025);cooldown=360;
         }
         p.getPersistentData().putLong(key,now+cooldown);p.getCooldowns().addCooldown(p.getItemInHand(hand),cooldown);
         p.level().playSound(null,p.blockPosition(),SoundEvents.BEACON_POWER_SELECT,SoundSource.PLAYERS,.75F,1.15F);

@@ -4,6 +4,10 @@
     "agartha:agarthan_marble_wall",
     "agartha:polished_agarthan_marble_wall",
     "agartha:agarthan_brick_wall",
-    "agartha:gilded_agarthan_marble_wall"
+    "agartha:gilded_agarthan_marble_wall",
+    "agartha:frosted_marble_tile_wall",
+    "agartha:solar_marble_tile_wall",
+    "agartha:deep_agarthan_brick_wall",
+    "agartha:ancient_bronze_tile_wall"
   ]
 }

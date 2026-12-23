@@ -55,7 +55,8 @@ public final class FrontierFeatures {
                 case LAKE -> FrontierLake.place(slice,context.random());
                 case FIELD -> FrontierSolar.place(slice,context.random());
                 case ISLAND -> FrontierIsland.place(slice);
-                case TRAIL -> FrontierTrail.place(slice);
+                case TRAIL -> FrontierTrail.place(slice,context.chunkGenerator() instanceof NoiseBasedChunkGenerator noise
+                    && noise.stable(FRONTIER_SETTINGS));
             };
         }
     }

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "agartha:block/carved_frieze_slab"
+    },
+    "type=double": {
+      "model": "agartha:block/carved_frieze"
+    },
+    "type=top": {
+      "model": "agartha:block/carved_frieze_slab_top"
+    }
+  }
+}

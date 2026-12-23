@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:deepslate_bricks",
+    "minecraft:deepslate_bricks",
+    "agartha:agarthan_marble",
+    "minecraft:black_dye"
+  ],
+  "result": {
+    "id": "agartha:deep_agarthan_bricks",
+    "count": 3
+  }
+}

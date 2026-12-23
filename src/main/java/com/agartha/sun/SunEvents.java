@@ -31,19 +31,21 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** A predictable five-window cycle tied to authoritative game time. No weather/gravity gamerule or permanent world edit. */
 public final class SunEvents {
     public enum Event { NONE,GREAT_AURORA,POLAR_STORM,STARFALL,SUN_FESTIVAL,ECLIPSE }
+    private static final Event[] EVENTS=Event.values();
     public static final long PERIOD=16000,ACTIVE=3600;
     public record Snapshot(Event event,int remaining,Event next,int delay,long epoch){}
     private SunEvents(){}
     public static Snapshot schedule(long time){
         long epoch=Math.floorDiv(time,PERIOD),phase=Math.floorMod(time,PERIOD);
-        Event event=Event.values()[1+Math.floorMod(epoch,5)];
-        Event next=Event.values()[1+Math.floorMod(epoch+1,5)];
+        Event event=EVENTS[1+Math.floorMod(epoch,5)];
+        Event next=EVENTS[1+Math.floorMod(epoch+1,5)];
         return new Snapshot(phase<ACTIVE?event:Event.NONE,phase<ACTIVE?(int)(ACTIVE-phase):0,next,(int)(PERIOD-phase),epoch);
     }
     private static Snapshot now(ServerLevel l){return schedule(l.getServer().overworld().getGameTime());}
     public static boolean polarStorm(ServerLevel l,BlockPos p){
+        long time=l.getServer().overworld().getGameTime();
         return (l.dimension().equals(AgarthaTeleport.AGARTHA_LEVEL)||l.dimension().equals(LowerAgartha.LOWER_LEVEL))
-            &&now(l).event()==Event.POLAR_STORM;
+            &&Math.floorMod(time,PERIOD)<ACTIVE && Math.floorMod(Math.floorDiv(time,PERIOD),5)==1;
     }
     private static Component label(Event e){return Component.translatable("sun.agartha.event."+e.name().toLowerCase(java.util.Locale.ROOT));}
     public static int status(ServerPlayer p){
@@ -55,12 +57,13 @@ public final class SunEvents {
     }
     private static final class Ledger extends SavedData{
         long epoch;int mask;
+        long nextGrowthAttempt=Long.MIN_VALUE;
         Ledger(){this(-1,0);}Ledger(long epoch,int mask){this.epoch=epoch;this.mask=mask;}
         static final Codec<Ledger> CODEC=RecordCodecBuilder.create(i->i.group(
             Codec.LONG.optionalFieldOf("epoch",-1L).forGetter(l->l.epoch),
             Codec.INT.optionalFieldOf("mask",0).forGetter(l->l.mask)).apply(i,Ledger::new));
         static final SavedDataType<Ledger> TYPE=new SavedDataType<>(Identifier.fromNamespaceAndPath("agartha","sun_events"),Ledger::new,CODEC);
-        void ensure(long e){if(epoch!=e){epoch=e;mask=0;setDirty();}}
+        void ensure(long e){if(epoch!=e){epoch=e;mask=0;nextGrowthAttempt=Long.MIN_VALUE;setDirty();}}
         boolean has(int bit){return (mask&(1<<bit))!=0;}
         void mark(int bit){mask|=1<<bit;setDirty();}
     }
@@ -102,7 +105,12 @@ public final class SunEvents {
                 &&firefly(l,lights[i][0],lights[i][1],l.getServer().overworld().getGameTime()+Math.min(s.remaining(),1000)))d.mark(4+i);
             if(near(p,-856,8,25)&&FrontierRegion.at(p.getBlockX(),p.getBlockZ())==FrontierRegion.CRYSTAL_CAVES){
                 for(int bit=6;bit<=9;bit++)if(!d.has(bit)){
-                    if(grow(l,p))d.mark(bit);
+                    if(l.getGameTime()<d.nextGrowthAttempt)break;
+                    boolean grown=grow(l,p);
+                    // Shift a failed scan past this player's next fixed 40-tick
+                    // phase, so one bare stretch cannot starve the whole cave.
+                    d.nextGrowthAttempt=l.getGameTime()+(grown?40:41);
+                    if(grown)d.mark(bit);
                     break;
                 }
             }
@@ -146,22 +154,24 @@ public final class SunEvents {
     private static boolean grow(ServerLevel l,ServerPlayer p){
         // No excavations or replaced blocks; only add a supported crystal to a bare aurorite surface inside the natural chamber.
         int ox=p.getBlockX(),oz=p.getBlockZ();
-        for(int dx=-4;dx<=4;dx++)for(int dz=-4;dz<=4;dz++)for(int y=79;y<=89;y++){
+        for(int dx=-4;dx<=4;dx++)for(int dz=-4;dz<=4;dz++){
             int x=ox+dx,z=oz+dz;
             if(Math.abs(x+856)>18||Math.abs(z)>14||!SunArena.loaded(l,x,z))continue;
-            BlockPos a=new BlockPos(x,y,z),q=a.above();
-            if(!l.getBlockState(a).is(AgarthaBlocks.AURORITE.get()))continue;
-            for(var side:new net.minecraft.core.Direction[]{net.minecraft.core.Direction.UP,net.minecraft.core.Direction.NORTH,
-                net.minecraft.core.Direction.EAST,net.minecraft.core.Direction.SOUTH,net.minecraft.core.Direction.WEST}){
-                q=a.relative(side);if(!SunArena.loaded(l,q)||!l.isPositionEntityTicking(q)||!l.getBlockState(q).isAir()
-                    ||!l.getBlockState(q.above()).isAir())continue;
-                var base=l.getBlockState(q.below());
-                if(!base.is(AgarthaBlocks.AURORITE.get())&&!base.is(Blocks.CALCITE)&&!base.is(Blocks.STONE)
-                    &&!base.is(Blocks.AMETHYST_BLOCK)&&!base.is(Blocks.PACKED_ICE)&&!base.is(FrontierBlocks.ETERNAL_ICE.get()))continue;
-                if(q.distToCenterSqr(p.position())<4)continue;
-                var state=FrontierBlocks.CRYSTAL_CLUSTER.get().defaultBlockState();
-                if(state.canSurvive(l,q)&&l.setBlockAndUpdate(q,state)){
-                    l.sendParticles(ParticleTypes.GLOW,q.getX()+.5,q.getY()+.5,q.getZ()+.5,14,.2,.3,.2,.01);return true;
+            for(int y=79;y<=89;y++){
+                BlockPos a=new BlockPos(x,y,z),q;
+                if(!l.getBlockState(a).is(AgarthaBlocks.AURORITE.get()))continue;
+                for(var side:new net.minecraft.core.Direction[]{net.minecraft.core.Direction.UP,net.minecraft.core.Direction.NORTH,
+                    net.minecraft.core.Direction.EAST,net.minecraft.core.Direction.SOUTH,net.minecraft.core.Direction.WEST}){
+                    q=a.relative(side);if(!SunArena.loaded(l,q)||!l.isPositionEntityTicking(q)||!l.getBlockState(q).isAir()
+                        ||!l.getBlockState(q.above()).isAir())continue;
+                    var base=l.getBlockState(q.below());
+                    if(!base.is(AgarthaBlocks.AURORITE.get())&&!base.is(Blocks.CALCITE)&&!base.is(Blocks.STONE)
+                        &&!base.is(Blocks.AMETHYST_BLOCK)&&!base.is(Blocks.PACKED_ICE)&&!base.is(FrontierBlocks.ETERNAL_ICE.get()))continue;
+                    if(q.distToCenterSqr(p.position())<4)continue;
+                    var state=FrontierBlocks.CRYSTAL_CLUSTER.get().defaultBlockState();
+                    if(state.canSurvive(l,q)&&l.setBlockAndUpdate(q,state)){
+                        l.sendParticles(ParticleTypes.GLOW,q.getX()+.5,q.getY()+.5,q.getZ()+.5,14,.2,.3,.2,.01);return true;
+                    }
                 }
             }
         }

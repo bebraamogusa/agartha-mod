@@ -59,10 +59,10 @@ public final class AgarthaGear {
 
     public enum Tier {
         POLAR(new ArmorMaterial(12,defense(2,4,5,2),15,SoundEvents.ARMOR_EQUIP_LEATHER,0,0,ItemTags.REPAIRS_LEATHER_ARMOR,asset("polar"))),
-        SOLARITE(new ArmorMaterial(24,defense(2,5,7,3),13,SoundEvents.ARMOR_EQUIP_IRON,1.0F,0,REPAIR_SOLARITE,asset("solarite"))),
-        AURORITE(new ArmorMaterial(20,defense(2,4,6,2),18,SoundEvents.ARMOR_EQUIP_DIAMOND,0.5F,0,REPAIR_AURORITE,asset("aurorite"))),
-        GUARDIAN(new ArmorMaterial(32,defense(3,5,7,3),10,SoundEvents.ARMOR_EQUIP_IRON,1.5F,0.025F,REPAIR_ALLOY,asset("guardian"))),
-        ASTRAL(new ArmorMaterial(26,defense(2,5,6,3),16,SoundEvents.ARMOR_EQUIP_DIAMOND,1.0F,0,REPAIR_ALLOY,asset("astral")));
+        SOLARITE(new ArmorMaterial(24,defense(3,5,7,3),13,SoundEvents.ARMOR_EQUIP_IRON,1.0F,0,REPAIR_SOLARITE,asset("solarite"))),
+        AURORITE(new ArmorMaterial(20,defense(2,5,6,3),18,SoundEvents.ARMOR_EQUIP_DIAMOND,0.5F,0,REPAIR_AURORITE,asset("aurorite"))),
+        GUARDIAN(new ArmorMaterial(32,defense(3,6,8,3),10,SoundEvents.ARMOR_EQUIP_IRON,2F,0.025F,REPAIR_ALLOY,asset("guardian"))),
+        ASTRAL(new ArmorMaterial(26,defense(2,5,7,3),16,SoundEvents.ARMOR_EQUIP_DIAMOND,1.0F,0,REPAIR_ALLOY,asset("astral")));
         final ArmorMaterial material;
         Tier(ArmorMaterial material){this.material=material;}
         public String id(){return name().toLowerCase(java.util.Locale.ROOT);}
@@ -73,7 +73,7 @@ public final class AgarthaGear {
     public static final ArmorType[] HUMANOID={ArmorType.HELMET,ArmorType.CHESTPLATE,ArmorType.LEGGINGS,ArmorType.BOOTS};
     private static final EnumMap<Tier,EnumMap<ArmorType,DeferredItem<Item>>> ARMOR = new EnumMap<>(Tier.class);
 
-    public static final DeferredItem<Item> DAWN_BLADE=ITEMS.registerItem("dawn_blade",Item::new,p->lore(p,"dawn").sword(SOLARITE_TOOL,3.0F,-2.4F));
+    public static final DeferredItem<Item> DAWN_BLADE=ITEMS.registerItem("dawn_blade",Item::new,p->lore(p,"dawn").sword(SOLARITE_TOOL,4.0F,-2.4F));
     public static final DeferredItem<GearMechanics.PolarSpear> POLAR_STAR_SPEAR=ITEMS.registerItem("polar_star_spear",GearMechanics.PolarSpear::new,p->lore(p,"spear")
         .rarity(Rarity.RARE).durability(460).attributes(TridentItem.createAttributes()).component(DataComponents.TOOL,TridentItem.createToolProperties())
         .component(DataComponents.WEAPON,new Weapon(1)).repairable(REPAIR_ALLOY).enchantable(1)

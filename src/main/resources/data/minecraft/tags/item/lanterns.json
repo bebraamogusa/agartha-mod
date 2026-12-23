@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "agartha:agarthan_lantern"
+    "agartha:agarthan_lantern",
+    "agartha:sun_cage_lantern",
+    "agartha:aurora_cage_lantern"
   ]
 }

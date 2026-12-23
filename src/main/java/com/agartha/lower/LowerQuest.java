@@ -22,6 +22,7 @@ public final class LowerQuest {
     private static final String[] ORIGINAL={"hearth/market","hearth/lamps","hearth/feast","archive/signals","hearth/beacons"};
     private static final String[] IDS={"whisper_of_crystals","lost_expedition","city_under_city","forgotten_names","last_forge"};
     private static final String[] TITLES={"vi","vii","viii","ix","x"};
+    private static final Identifier LEGACY=key("agartha");
     private static final Identifier CAVES=Identifier.fromNamespaceAndPath("agartha","crystal_caves");
     private static final Identifier FOREST=Identifier.fromNamespaceAndPath("agartha","silver_forest");
     private LowerQuest(){}
@@ -82,6 +83,22 @@ public final class LowerQuest {
     private static boolean biome(ServerPlayer p,Identifier id){
         return p.level().getBiome(p.blockPosition()).unwrapKey().map(k->k.identifier().equals(id)).orElse(false);
     }
+    // Old FULL chunks retain the city biome. Accept only the exposed surface right
+    // at the original bearings, never an underground shortcut or a fly-over.
+    private static boolean legacySurface(ServerPlayer p, int x, int z){
+        BlockPos at=p.blockPosition();
+        if(Math.abs(at.getX()-x)>2 || Math.abs(at.getZ()-z)>2 || at.getY()<84
+                || at.getY()>192 || !biome(p,LEGACY)) return false;
+        var level=p.level();
+        if(!level.canSeeSky(at)||!level.getBlockState(at.above()).getCollisionShape(level,at.above()).isEmpty())return false;
+        // A fixed biome may still contain the expedition cache. The chest's
+        // lid is below a full block, so standing on it floors to the chest Y.
+        boolean cache=x==808 && at.getX()==x && at.getZ()==z;
+        if(cache && level.getBlockState(at).is(Blocks.CHEST))return p.getY()-at.getY()>=.875;
+        var support=level.getBlockState(at.below());
+        return (support.isFaceSturdy(level,at.below(),net.minecraft.core.Direction.UP) || cache && support.is(Blocks.CHEST))
+            && level.getBlockState(at).getCollisionShape(level,at).isEmpty();
+    }
     /** Exploration remains possible in already-generated 0.10 terrain even if a chest/crystal was harvested. */
     public static void tick(PlayerTickEvent.Post event){
         if(!(event.getEntity() instanceof ServerPlayer p)||!living(p)||p.tickCount%20!=0||
@@ -90,11 +107,11 @@ public final class LowerQuest {
             p.getPersistentData().putBoolean("agartha_lower_notice",true);say(p,"notice");say(p,"hint.vi");
         }
         BlockPos at=p.blockPosition();
-        if(!complete(p,6)&&Math.abs(at.getX()+856)<=17&&Math.abs(at.getZ())<=13&&at.getY()>=79&&at.getY()<=91&&
-            biome(p,CAVES)&&p.level().getBlockState(at.above()).getCollisionShape(p.level(),at.above()).isEmpty()){
+        if(!complete(p,6)&&(legacySurface(p,-856,0)||Math.abs(at.getX()+856)<=17&&Math.abs(at.getZ())<=13&&at.getY()>=79&&at.getY()<=91&&
+            biome(p,CAVES)&&p.level().getBlockState(at.above()).getCollisionShape(p.level(),at.above()).isEmpty())){
             if(award(p,6,"explored")){say(p,"lore.cave");say(p,"hint.vii");}
-        }else if(complete(p,6)&&!complete(p,7)&&Math.abs(at.getX()-808)<=7&&Math.abs(at.getZ()-24)<=7&&
-            at.getY()>=84&&at.getY()<=112&&biome(p,FOREST)){
+        }else if(complete(p,6)&&!complete(p,7)&&(legacySurface(p,808,24)||Math.abs(at.getX()-808)<=7&&Math.abs(at.getZ()-24)<=7&&
+            at.getY()>=84&&at.getY()<=112&&biome(p,FOREST))){
             if(award(p,7,"found")){say(p,"lore.expedition");say(p,"hint.viii");}
         }
     }
@@ -121,7 +138,7 @@ public final class LowerQuest {
             if(at.equals(LowerAgartha.UPPER_PANEL)&&Archive.isScreen(level,at)&&p.isShiftKeyDown()){
                 cancel(event);LowerAgartha.enter(p);
             }else if(at.getX()==808&&at.getZ()==24&&at.getY()>=84&&at.getY()<=112&&level.getBlockState(at).is(Blocks.CHEST)
-                && oldComplete(p)&&complete(p,6)&&biome(p,FOREST)){
+                && oldComplete(p)&&complete(p,6)&&(biome(p,FOREST)||legacySurface(p,808,24))){
                 if(award(p,7,"found")){say(p,"lore.expedition");say(p,"hint.viii");}
                 // Don't cancel: the real loot chest remains usable by everyone.
             }

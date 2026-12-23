@@ -20,7 +20,7 @@ import net.minecraft.world.level.ItemLike;
  * no resetting old quests, and no separate volatile per-player counter.
  */
 public final class ResidentEconomy {
-    public static final int STOCK_VERSION = 1;
+    public static final int STOCK_VERSION = 2;
 
     private enum Contract {
         GARDEN("garden_supply", 2),
@@ -97,6 +97,11 @@ public final class ResidentEconomy {
             }
             // Guards protect the city; they have no merchant catalogue.
             default -> {}
+        }
+        switch(role){
+            case "guide" -> add(stock,coin,5,com.agartha.registry.DecorBlocks.SUN_CAGE_LANTERN.get(),2,3);
+            case "seer" -> add(stock,coin,6,com.agartha.registry.DecorBlocks.AURORA_MOSAIC.get(),4,3);
+            case "smith" -> add(stock,coin,4,com.agartha.registry.DecorBlocks.BRONZE_GRILLE.get(),6,4);
         }
     }
 

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "agartha:solar_marble_tiles",
+  "result": {
+    "id": "agartha:solar_marble_tile_slab",
+    "count": 2
+  }
+}

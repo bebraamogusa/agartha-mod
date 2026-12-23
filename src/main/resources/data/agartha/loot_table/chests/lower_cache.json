@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "minecraft:chests/stronghold_corridor"
+        }
+      ]
+    },
+    {
+      "rolls": 2,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "agartha:aurorite_shard"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "agartha:star_dust"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "agartha:agarthan_coin"
+        }
+      ]
+    }
+  ]
+}

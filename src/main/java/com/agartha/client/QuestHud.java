@@ -20,10 +20,13 @@ final class QuestHud {
     private static BlockPos target;
     private static List<BlockPos> route=List.of();
     private static final int[] FIRST={0,1,3,4,8,11};
-    static void reset(){state=null;target=null;route=List.of();completedAt=0;}
+    private static BlockPos lastStart,lastVia;
+    private static int planned;
+    static void reset(){lastStart=null;state=null;target=null;route=List.of();completedAt=0;}
     static void update(QuestState next) {
         if(state==null || next.bits()!=state.bits()) {
             target=null;
+            lastStart=null;
             route=List.of();
             var p=Minecraft.getInstance().player;
             if(next.bits()==QuestState.COMPLETE && p!=null) completedAt=p.tickCount;
@@ -46,7 +49,11 @@ final class QuestHud {
             target=QuestState.TARGETS[n];
             if(n==0 || n==3) {
                 var closest=mc.level.getEntitiesOfClass(Resident.class,p.getBoundingBox().inflate(40)).stream()
-                    .filter(r->r.isAlive() && (n==0 || r.getType()==Resident.HEALER.get()))
+                    // Chapter I must point to a merchant with stock accessible at rank zero.
+                    // New professions require reputation and the guard never trades.
+                    .filter(r->r.isAlive() && (n==0 ?
+                        r.getType()==Resident.GUIDE.get() || r.getType()==Resident.HEALER.get() || r.getType()==Resident.SEER.get()
+                        : r.getType()==Resident.HEALER.get()))
                     .min(Comparator.comparingDouble(r->r.distanceToSqr(p)));
                 if(closest.isPresent()) target=closest.get().blockPosition();
             }
@@ -66,10 +73,19 @@ final class QuestHud {
                 via=new BlockPos(start.getX()<0?-21:21,89,72);
             else if(start.getZ()<113 && target.getZ()>114 && Math.abs(start.getX())>=19)
                 via=new BlockPos(start.getX()<0?-21:21,89,116);
-            route=Trail.path(mc.level,start,via);
+            if(mc.options.particles().get()==net.minecraft.server.level.ParticleStatus.MINIMAL){
+                lastStart=null;
+                route=List.of();
+            }else if(!start.equals(lastStart)||!via.equals(lastVia)||p.tickCount<planned||p.tickCount-planned>=32){
+                route=Trail.path(mc.level,start,via);
+                lastStart=start;lastVia=via;planned=p.tickCount;
+            }
         }
         if(p.tickCount%4!=0 || p.distanceToSqr(target.getCenter())<6.25) return;
-        for(int i=0;i<Math.min(18,route.size());i++) {
+        var particles=mc.options.particles().get();
+        if(particles==net.minecraft.server.level.ParticleStatus.MINIMAL)return;
+        int stride=particles==net.minecraft.server.level.ParticleStatus.DECREASED?3:1;
+        for(int i=0;i<Math.min(18,route.size());i+=stride) {
             var b=route.get(i);
             boolean spark=(p.tickCount/4-i)%5==0;
             mc.level.addParticle(spark ? ParticleTypes.END_ROD : ParticleTypes.WAX_ON,

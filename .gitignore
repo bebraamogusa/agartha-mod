@@ -116,6 +116,7 @@ Desktop.ini
 /docs/*
 !/docs/REFERENCES.md
 !/docs/RELEASE-0.13.0.md
+!/docs/RELEASE-1.0.0-rc.1.md
 !/docs/agartha-art-style.md
 
 # Development tools: publish only reviewed portable sources. Local tool clones,

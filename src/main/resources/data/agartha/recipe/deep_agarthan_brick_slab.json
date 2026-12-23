@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "agartha:deep_agarthan_bricks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "agartha:deep_agarthan_brick_slab",
+    "count": 6
+  }
+}

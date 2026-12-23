@@ -122,7 +122,7 @@ public final class SunBoss extends Monster {
                 Vec3 next=new Vec3(from.x+(t.x-from.x)*.24,y,from.z+(t.z-from.z)*.24);
                 if(SunArena.loaded(l,BlockPos.containing(next)))setPos(next);
             }
-            if(left%3==0)warn(l,a);
+            if(left%5==0 || left==3)warn(l,a);
             if(left<=1){resolve(l,p,a);entityData.set(ATTACK,0);entityData.set(TIMER,0);rest=phase()==3?22:34;}
             else entityData.set(TIMER,left-1);
             return;
@@ -196,6 +196,10 @@ public final class SunBoss extends Monster {
         double along=(x*dx+z*dz)/len,across=Math.abs(x*dz-z*dx)/len;
         return along>=0&&along<=20&&across<=1.35;
     }
+    private static final net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> ARENA_HAZARD=
+        net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("agartha","arena_hazard"));
+
     private void resolve(ServerLevel l,ServerPlayer p,Attack a){
         if(!valid(p,kind()))return;
         double r=horizontal(p.position(),strike);
@@ -226,7 +230,9 @@ public final class SunBoss extends Monster {
             }
             default->{}
         }
-        if(hit&&p.hurtServer(l,damageSources().mobAttack(this),damage)){
+        // Ground hazards are avoided by leaving the telegraphed area. Rays remain directional.
+        if(hit && p.hurtServer(l,a==Attack.RAY ? damageSources().mobAttack(this)
+                : damageSources().source(ARENA_HAZARD,this),damage)){
             double dx=p.getX()-getX(),dz=p.getZ()-getZ();
             p.knockback(.7,-dx,-dz);
         }

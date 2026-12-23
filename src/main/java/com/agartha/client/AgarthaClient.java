@@ -49,6 +49,7 @@ public final class AgarthaClient {
         event.registerEntityRenderer(com.agartha.worldgen.Resident.GUARD.get(), GuardRenderer::new);
         FaunaRenderers.registerRenderers(event);
         ExtraFaunaRenderers.registerRenderers(event);
+        FrontierRenderers.registerRenderers(event);
         LowerMobRenderer.register(event);
         SunBossRenderers.registerRenderers(event);
     }
@@ -57,6 +58,7 @@ public final class AgarthaClient {
     public static void faunaLayers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterLayerDefinitions event) {
         FaunaRenderers.registerLayers(event);
         ExtraFaunaRenderers.registerLayers(event);
+        FrontierRenderers.registerLayers(event);
         LowerMobRenderer.registerLayers(event);
         SunBossRenderers.registerLayers(event);
     }

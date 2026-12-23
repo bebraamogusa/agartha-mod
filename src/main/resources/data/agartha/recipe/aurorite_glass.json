@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:polar_glass",
+    "agartha:polar_glass",
+    "agartha:polar_glass",
+    "agartha:polar_glass",
+    "agartha:aurorite_shard"
+  ],
+  "result": {
+    "id": "agartha:aurorite_glass",
+    "count": 4
+  }
+}

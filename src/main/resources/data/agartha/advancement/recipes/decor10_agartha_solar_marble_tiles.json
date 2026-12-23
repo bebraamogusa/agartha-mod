@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:solar_marble_tiles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:solar_marble_tile_slab",
+      "agartha:solar_marble_tile_slab_from_solar_marble_tiles_stonecutting",
+      "agartha:solar_marble_tile_stairs",
+      "agartha:solar_marble_tile_stairs_from_solar_marble_tiles_stonecutting",
+      "agartha:solar_marble_tile_wall",
+      "agartha:solar_marble_tile_wall_from_solar_marble_tiles_stonecutting"
+    ]
+  }
+}

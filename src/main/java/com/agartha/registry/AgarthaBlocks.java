@@ -111,7 +111,7 @@ public final class AgarthaBlocks {
         return marbleProperties().mapColor(MapColor.COLOR_BLUE);
     }
 
-    private static BlockBehaviour.Properties glassProperties() {
+    static BlockBehaviour.Properties glassProperties() {
         return BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_LIGHT_BLUE).instrument(NoteBlockInstrument.HAT)
             .strength(0.3F).sound(SoundType.GLASS).noOcclusion()
@@ -121,7 +121,7 @@ public final class AgarthaBlocks {
             .isViewBlocking((state, level, pos) -> false);
     }
 
-    private static BlockBehaviour.Properties marbleProperties() {
+    static BlockBehaviour.Properties marbleProperties() {
         // Fresh properties retain this block's own loot and translation IDs.
         return BlockBehaviour.Properties.of()
             .mapColor(MapColor.QUARTZ)

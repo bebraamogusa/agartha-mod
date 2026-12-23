@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "agartha:ancient_bronze_tiles",
+  "result": {
+    "id": "agartha:ancient_bronze_tile_wall",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "agartha:carved_frieze"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "agartha:carved_frieze_slab",
+    "count": 6
+  }
+}

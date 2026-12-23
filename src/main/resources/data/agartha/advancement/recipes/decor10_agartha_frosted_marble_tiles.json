@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:frosted_marble_tiles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:frosted_marble_tile_slab",
+      "agartha:frosted_marble_tile_slab_from_frosted_marble_tiles_stonecutting",
+      "agartha:frosted_marble_tile_stairs",
+      "agartha:frosted_marble_tile_stairs_from_frosted_marble_tiles_stonecutting",
+      "agartha:frosted_marble_tile_wall",
+      "agartha:frosted_marble_tile_wall_from_frosted_marble_tiles_stonecutting"
+    ]
+  }
+}

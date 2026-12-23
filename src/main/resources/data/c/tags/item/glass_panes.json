@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "agartha:polar_glass_pane"
+    "agartha:polar_glass_pane",
+    "agartha:aurorite_glass_pane"
   ]
 }

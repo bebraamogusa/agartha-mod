@@ -2,10 +2,14 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "agartha:star_sand"
+    "agartha:star_sand",
+    "agartha:star_sand",
+    "agartha:star_sand",
+    "agartha:star_sand",
+    "agartha:aurorite_shard"
   ],
   "result": {
     "id": "agartha:star_dust",
-    "count": 1
+    "count": 4
   }
 }

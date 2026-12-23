@@ -22,6 +22,7 @@ public class Agartha {
         modEventBus.addListener(TransitionPayload::register);
         AgarthaWorldgen.register(modEventBus);
         com.agartha.registry.FrontierBlocks.register(modEventBus);
+        com.agartha.registry.DecorBlocks.register(modEventBus);
         com.agartha.energy.AgarthaMachines.register(modEventBus);
         com.agartha.gear.AgarthaGear.register(modEventBus);
         com.agartha.lower.LowerAgartha.register(modEventBus);

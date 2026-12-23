@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "agartha:block/bronze_pillar_top",
+    "side": "agartha:block/bronze_pillar_side"
+  }
+}

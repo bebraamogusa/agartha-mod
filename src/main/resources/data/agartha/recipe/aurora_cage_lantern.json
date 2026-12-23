@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:agarthan_lantern",
+    "agartha:ancient_bronze",
+    "agartha:aurorite_shard"
+  ],
+  "result": {
+    "id": "agartha:aurora_cage_lantern",
+    "count": 1
+  }
+}

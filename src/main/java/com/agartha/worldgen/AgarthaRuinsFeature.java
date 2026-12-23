@@ -36,6 +36,14 @@ public final class AgarthaRuinsFeature extends Feature<NoneFeatureConfiguration>
         if (Math.max(Math.abs(origin.getX()), Math.abs(origin.getZ())) < 242) {
             return false;
         }
+        // Largest footprint: a spike offset four blocks plus its four-block skirt.
+        // Leave the entire marked corridor and junctions outside every footprint.
+        int x=origin.getX(),z=origin.getZ();
+        if(Math.abs(Math.abs(x)-648)<=8 && Math.abs(z-24)<=10)return false;
+        if(Math.max(Math.abs(x),Math.abs(z))<=1544){
+            for(int dx=-8;dx<=8;dx++)for(int dz=-8;dz<=8;dz++)
+                if(FrontierRegion.isTrailLane(x+dx,z+dz))return false;
+        }
         int ground = origin.getY() - 1;
         if (ground < 60 || ground > 200) {
             return false;

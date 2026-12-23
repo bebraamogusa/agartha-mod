@@ -36,7 +36,8 @@ public abstract class LowerMonster extends Monster {
         goalSelector.addGoal(5,new WaterAvoidingRandomStrollGoal(this,.7));
         goalSelector.addGoal(7,new LookAtPlayerGoal(this,Player.class,8));
         goalSelector.addGoal(8,new RandomLookAroundGoal(this));
-        targetSelector.addGoal(2,new NearestAttackableTargetGoal<>(this,Player.class,true));
+        targetSelector.addGoal(2,new NearestAttackableTargetGoal<>(this,Player.class,true,
+            (candidate, level) -> encounterSlot<0 || candidate.distanceToSqr(encounterHome.getCenter())<=19*19));
     }
     @Override public void tick(){
         super.tick();

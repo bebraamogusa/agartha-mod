@@ -14,6 +14,27 @@
           "condition": "minecraft:killed_by_player"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "agartha:aurorite_shard"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "nbt": "{agartha_encounter_slot:5}"
+          }
+        }
+      ]
     }
   ]
 }

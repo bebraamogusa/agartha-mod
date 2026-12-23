@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "agartha:frosted_marble_tiles",
+  "result": {
+    "id": "agartha:frosted_marble_tile_wall",
+    "count": 1
+  }
+}

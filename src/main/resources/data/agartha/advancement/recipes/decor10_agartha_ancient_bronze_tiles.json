@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:ancient_bronze_tiles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:ancient_bronze_tile_slab",
+      "agartha:ancient_bronze_tile_slab_from_ancient_bronze_tiles_stonecutting",
+      "agartha:ancient_bronze_tile_stairs",
+      "agartha:ancient_bronze_tile_stairs_from_ancient_bronze_tiles_stonecutting",
+      "agartha:ancient_bronze_tile_wall",
+      "agartha:ancient_bronze_tile_wall_from_ancient_bronze_tiles_stonecutting"
+    ]
+  }
+}

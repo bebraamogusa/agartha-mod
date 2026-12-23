@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "agartha:block/ancient_bronze_tiles",
+    "side": "agartha:block/ancient_bronze_tiles",
+    "top": "agartha:block/ancient_bronze_tiles"
+  }
+}

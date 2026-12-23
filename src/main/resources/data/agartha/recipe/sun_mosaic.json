@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:star_mosaic",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "agartha:sun_mosaic",
+    "count": 1
+  }
+}

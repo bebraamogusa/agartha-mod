@@ -47,13 +47,24 @@ public record QuestState(int bits,boolean open) implements CustomPacketPayload {
         }
         return bits;
     }
+    private record Sent(java.lang.ref.WeakReference<ServerPlayer> player,int bits,int tick){}
+    private static final java.util.Map<ServerPlayer,Sent> sent=new java.util.WeakHashMap<>();
     static void send(ServerPlayer p,boolean open) {
-        if(p.connection.isAcceptingMessages() && p.connection.hasChannel(TYPE))
-            PacketDistributor.sendToPlayer(p,new QuestState(progress(p),open));
+        if(p.connection.isAcceptingMessages() && p.connection.hasChannel(TYPE)){
+            int bits=progress(p);
+            Sent previous=sent.get(p);
+            // A respawned player may reuse the old entity ID (and therefore equals()).
+            if(!open && previous!=null && previous.player().get()==p && previous.bits()==bits
+                    && p.tickCount>=previous.tick() && p.tickCount-previous.tick()<200)return;
+            PacketDistributor.sendToPlayer(p,new QuestState(bits,open));
+            sent.remove(p);
+            sent.put(p,new Sent(new java.lang.ref.WeakReference<>(p),bits,p.tickCount));
+        }
     }
     public static void tick(PlayerTickEvent.Post event) {
-        if(event.getEntity() instanceof ServerPlayer p && p.tickCount%20==0
-                && p.level().dimension().equals(AgarthaTeleport.AGARTHA_LEVEL)) send(p,false);
+        if(!(event.getEntity() instanceof ServerPlayer p))return;
+        if(!p.level().dimension().equals(AgarthaTeleport.AGARTHA_LEVEL))sent.remove(p);
+        else if(p.tickCount%20==0)send(p,false);
     }
     public static void use(PlayerInteractEvent.RightClickBlock event) {
         var level=event.getLevel();

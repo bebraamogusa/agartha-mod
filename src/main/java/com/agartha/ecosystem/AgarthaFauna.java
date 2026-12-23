@@ -57,6 +57,22 @@ public final class AgarthaFauna {
         () -> EntityType.Builder.<SnowSpirit>of(SnowSpirit::new,MobCategory.CREATURE)
             .sized(.55F,.55F).eyeHeight(.4F).noLootTable().clientTrackingRange(10)
             .build(key("snow_spirit")));
+    public static final Supplier<EntityType<FrontierAnimal.CrystalMoth>> CRYSTAL_MOTH =
+        animal("crystal_moth", FrontierAnimal.CrystalMoth::new, .55F, .32F, MobCategory.MISC);
+    public static final Supplier<EntityType<FrontierAnimal.Glassfin>> GLASSFIN =
+        animal("glassfin", FrontierAnimal.Glassfin::new, .53F, .36F, MobCategory.WATER_AMBIENT);
+    public static final Supplier<EntityType<FrontierAnimal.WinterHare>> WINTER_HARE =
+        animal("winter_hare", FrontierAnimal.WinterHare::new, .56F, .77F, MobCategory.CREATURE);
+    public static final Supplier<EntityType<FrontierAnimal.CloudRay>> CLOUD_RAY =
+        animal("cloud_ray", FrontierAnimal.CloudRay::new, 1.65F, .54F, MobCategory.MISC);
+
+    private static <T extends FrontierAnimal> Supplier<EntityType<T>> animal(String name,
+            EntityType.EntityFactory<T> factory, float width, float height, MobCategory category) {
+        return TYPES.register(name, () -> EntityType.Builder.of(factory, category)
+            .sized(width, height).eyeHeight(height * .66F).noLootTable().clientTrackingRange(10)
+            .updateInterval(3).build(key(name)));
+    }
+
     private static ResourceKey<EntityType<?>> key(String id) {
         return ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Agartha.MODID,id));
     }
@@ -66,9 +82,15 @@ public final class AgarthaFauna {
         TYPES.register(modBus);
         modBus.addListener(AgarthaFauna::attributes);
         NeoForge.EVENT_BUS.addListener(AgarthaFauna::nearbyHabitats);
+        NeoForge.EVENT_BUS.addListener(FrontierHabitats::nearby);
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(CRYSTAL_MOTH.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 4).build());
+        event.put(GLASSFIN.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6).build());
+        event.put(WINTER_HARE.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10)
+            .add(Attributes.MOVEMENT_SPEED,.26).build());
+        event.put(CLOUD_RAY.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 24).build());
         event.put(POLAR_FOX.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH,12)
             .add(Attributes.MOVEMENT_SPEED,.29).add(Attributes.FOLLOW_RANGE,24).build());
         event.put(AURORA_DEER.get(), Mob.createMobAttributes().add(Attributes.MAX_HEALTH,26)

@@ -34,7 +34,7 @@ public final class AuroraFirefly extends FaunaMob {
     }
     private BlockPos findLight(ServerLevel level) {
         BlockPos origin=blockPosition();BlockPos best=null;double nearest=Double.MAX_VALUE;
-        // Max 405 candidates every 100 ticks, all restricted to one loaded chunk.
+        // Max 405 candidates every 100 ticks when lost, 600 when anchored, all restricted to one loaded chunk.
         for(int dy=-2;dy<=2;dy++) for(int dx=-4;dx<=4;dx++) for(int dz=-4;dz<=4;dz++) {
             BlockPos p=origin.offset(dx,dy,dz);
             if(!LocalFlight.sameChunk(origin,p) || !energy(level,p)) continue;
@@ -48,7 +48,7 @@ public final class AuroraFirefly extends FaunaMob {
         if(!(level() instanceof ServerLevel level) || !isAlive()) return;
         if(rest==null) rest=position();
         if(light!=null && (!LocalFlight.sameChunk(blockPosition(),light) || !energy(level,light))) light=null;
-        if(Math.floorMod(tickCount+getId(),100)==0) {
+        if(Math.floorMod(tickCount+getId(),light==null?100:600)==0) {
             BlockPos best=findLight(level);
             if(best!=null) light=best;
             else if(light==null) rest=position();

@@ -5,6 +5,11 @@
     "agartha:polished_agarthan_marble_slab",
     "agartha:agarthan_brick_slab",
     "agartha:gilded_agarthan_marble_slab",
-    "agartha:celestial_roof_slab"
+    "agartha:celestial_roof_slab",
+    "agartha:frosted_marble_tile_slab",
+    "agartha:solar_marble_tile_slab",
+    "agartha:deep_agarthan_brick_slab",
+    "agartha:ancient_bronze_tile_slab",
+    "agartha:carved_frieze_slab"
   ]
 }

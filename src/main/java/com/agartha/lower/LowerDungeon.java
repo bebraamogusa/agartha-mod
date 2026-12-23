@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -118,7 +117,8 @@ public final class LowerDungeon extends Feature<NoneFeatureConfiguration> {
         }
         for(BlockPos p:CACHE_POSITIONS)if(p.getX()>=minX&&p.getX()<minX+16&&p.getZ()>=minZ&&p.getZ()<minZ+16 &&
             level.getBlockEntity(p) instanceof RandomizableContainerBlockEntity chest){
-            chest.setLootTable(BuiltInLootTables.STRONGHOLD_CORRIDOR);
+            chest.setLootTable(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
+                net.minecraft.resources.Identifier.fromNamespaceAndPath("agartha","chests/lower_cache")));
             chest.setLootTableSeed(p.asLong()^level.getSeed()^0x4c6f776572L);
         }
         return changed;

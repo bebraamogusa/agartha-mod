@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_source": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "agartha:ancient_bronze"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_source"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "agartha:ancient_bronze_tiles_from_ancient_bronze_stonecutting",
+      "agartha:bronze_grille",
+      "agartha:bronze_pillar_from_ancient_bronze_stonecutting"
+    ]
+  }
+}

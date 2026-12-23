@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "agartha:block/ancient_bronze_tiles",
+    "side": "agartha:block/ancient_bronze_tiles",
+    "top": "agartha:block/ancient_bronze_tiles"
+  }
+}
