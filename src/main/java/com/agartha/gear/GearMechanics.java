@@ -66,15 +66,15 @@ public final class GearMechanics {
         Action(String key,int ticks){this.key=key;this.ticks=ticks;}
     }
     private static final String PERSISTED="agartha_gear";
+    private static final FrontierGuide.Destination[] DESTINATIONS=FrontierGuide.Destination.values();
     private GearMechanics(){}
 
+    private static CompoundTag compound(CompoundTag parent,String key){
+        if(parent.get(key) instanceof CompoundTag existing)return existing;
+        CompoundTag nested=new CompoundTag();parent.put(key,nested);return nested;
+    }
     private static CompoundTag data(ServerPlayer p){
-        CompoundTag root=p.getPersistentData();
-        CompoundTag persisted=root.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
-        root.put(Player.PERSISTED_NBT_TAG,persisted);
-        CompoundTag gear=persisted.getCompoundOrEmpty(PERSISTED);
-        persisted.put(PERSISTED,gear);
-        return gear;
+        return compound(compound(p.getPersistentData(),Player.PERSISTED_NBT_TAG),PERSISTED);
     }
     private static long now(ServerPlayer p){return p.level().getServer().overworld().getGameTime();}
     public static boolean ready(ServerPlayer p,String key){return data(p).getLongOr("ready_"+key,0)<=now(p);}
@@ -103,14 +103,17 @@ public final class GearMechanics {
 
     /** Actual hostile mobs only; no custom area damage or slowing of residents/PvP/pets. */
     private static List<Mob> hostiles(ServerPlayer p,double radius,int limit,boolean forward,LivingEntity except){
-        Vec3 look=p.getLookAngle();Vec3 horizontalLook=new Vec3(look.x,0,look.z).normalize();
+        Vec3 look=forward?p.getLookAngle():Vec3.ZERO;
+        Vec3 horizontalLook=forward?new Vec3(look.x,0,look.z).normalize():Vec3.ZERO;
         return p.level().getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(radius),m->{
             if(!(m instanceof Enemy)||!m.isAlive()||m==except||m.isAlliedTo(p)
-                ||p.distanceToSqr(m)>radius*radius||!p.hasLineOfSight(m))return false;
+                ||p.distanceToSqr(m)>radius*radius)return false;
             if(!forward)return true;
             Vec3 delta=m.position().subtract(p.position());
             return new Vec3(delta.x,0,delta.z).normalize().dot(horizontalLook)>=0.2;
-        }).stream().sorted(Comparator.comparingDouble(m->m.distanceToSqr(p))).limit(limit).toList();
+        }).stream().sorted(Comparator.comparingDouble(m->m.distanceToSqr(p)))
+            // Same nearest visible mobs and stable tie ordering; only raycast until the cap is met.
+            .filter(p::hasLineOfSight).limit(limit).toList();
     }
 
     /** Three actual positive melee hits against hostiles, not clicking air or blocked attacks. */
@@ -238,40 +241,55 @@ public final class GearMechanics {
         if(!(event.getEntity() instanceof ServerPlayer p)||!eligible(p))return;
         CompoundTag s=data(p);long tick=now(p);
         ensureDimension(p,s);
-        if(AgarthaGear.fullSet(p,AgarthaGear.Tier.POLAR)&&p.getTicksFrozen()>0)p.setTicksFrozen(0);
+        var equipped=AgarthaGear.fullTier(p);
+        if(equipped==AgarthaGear.Tier.POLAR&&p.getTicksFrozen()>0)p.setTicksFrozen(0);
         boolean jump=p.getLastClientInput().jump(),shift=p.getLastClientInput().shift();
-        boolean jumpEdge=jump&&!s.getBooleanOr("last_jump",false),shiftEdge=shift&&!s.getBooleanOr("last_shift",false);
-        s.putBoolean("last_jump",jump);s.putBoolean("last_shift",shift);
-        if(p.onGround()){s.putInt("air_ticks",0);s.putBoolean("air_jump_used",false);s.putLong("hover_until",0);}
-        else s.putInt("air_ticks",Math.min(600,s.getIntOr("air_ticks",0)+1));
-        if(mobile(p)&&!p.onGround()&&s.getIntOr("air_ticks",0)>=3&&jumpEdge&&!s.getBooleanOr("air_jump_used",false)){
-            if(AgarthaGear.fullSet(p,AgarthaGear.Tier.AURORITE)&&ready(p,"air_jump")){
+        boolean lastJump=s.getBooleanOr("last_jump",false),lastShift=s.getBooleanOr("last_shift",false);
+        boolean jumpEdge=jump&&!lastJump,shiftEdge=shift&&!lastShift;
+        if(jump!=lastJump)s.putBoolean("last_jump",jump);
+        if(shift!=lastShift)s.putBoolean("last_shift",shift);
+        boolean grounded=p.onGround();
+        int airTicks=s.getIntOr("air_ticks",0);
+        boolean airUsed=s.getBooleanOr("air_jump_used",false);
+        if(grounded){
+            if(airTicks!=0)s.putInt("air_ticks",0);
+            if(airUsed)s.putBoolean("air_jump_used",false);
+            if(s.getLongOr("hover_until",0)!=0)s.putLong("hover_until",0);
+            airTicks=0;airUsed=false;
+        }else{
+            int next=Math.min(600,airTicks+1);
+            if(next!=airTicks)s.putInt("air_ticks",next);
+            airTicks=next;
+        }
+        if(!grounded&&airTicks>=3&&jumpEdge&&!airUsed&&mobile(p)){
+            if(equipped==AgarthaGear.Tier.AURORITE&&ready(p,"air_jump")){
                 s.putBoolean("air_jump_used",true);cooldown(p,"air_jump",p.getItemBySlot(EquipmentSlot.CHEST),12,false);
                 Vec3 v=p.getDeltaMovement();motion(p,new Vec3(v.x,Math.max(v.y,0.53),v.z));
                 p.level().sendParticles(ParticleTypes.END_ROD,p.getX(),p.getY(),p.getZ(),12,0.33,0.12,0.33,0.03);
                 message(p,"air_jump");
-            }else if(AgarthaGear.fullSet(p,AgarthaGear.Tier.ASTRAL)&&ready(p,"hover")){
+            }else if(equipped==AgarthaGear.Tier.ASTRAL&&ready(p,"hover")){
                 s.putBoolean("air_jump_used",true);cooldown(p,"hover",p.getItemBySlot(EquipmentSlot.CHEST),220,false);
                 s.putLong("hover_until",tick+32);Vec3 v=p.getDeltaMovement();motion(p,new Vec3(v.x,Math.max(v.y,0.06),v.z));
                 message(p,"hover");
             }
         }
-        if(s.getLongOr("hover_until",0)>tick&&mobile(p)&&!p.onGround()&&AgarthaGear.fullSet(p,AgarthaGear.Tier.ASTRAL)){
+        long hover=s.getLongOr("hover_until",0);
+        if(hover>tick&&mobile(p)&&!grounded&&equipped==AgarthaGear.Tier.ASTRAL){
             Vec3 v=p.getDeltaMovement();p.resetFallDistance();
             if(v.y<-0.035){p.setDeltaMovement(v.x,-0.035,v.z);if(p.tickCount%3==0)motion(p,p.getDeltaMovement());}
-        }else s.putLong("hover_until",0);
-        if(shiftEdge&&AgarthaGear.fullSet(p,AgarthaGear.Tier.GUARDIAN)&&ready(p,"guardian")){
+        }else if(hover!=0)s.putLong("hover_until",0);
+        if(shiftEdge&&equipped==AgarthaGear.Tier.GUARDIAN&&ready(p,"guardian")){
             cooldown(p,"guardian",p.getItemBySlot(EquipmentSlot.CHEST),220,false);s.putLong("guardian_until",tick+60);
             message(p,"guardian");
         }
-        if(!AgarthaGear.fullSet(p,AgarthaGear.Tier.GUARDIAN))s.putLong("guardian_until",0);
+        if(equipped!=AgarthaGear.Tier.GUARDIAN&&s.getLongOr("guardian_until",0)!=0)s.putLong("guardian_until",0);
         if(p.tickCount%12==0&&inAgartha(p)){
-            int seen=s.getIntOr("visited",0);
-            for(FrontierGuide.Destination d:FrontierGuide.Destination.values()){
+            int oldSeen=s.getIntOr("visited",0),seen=oldSeen;
+            for(FrontierGuide.Destination d:DESTINATIONS){
                 double dx=p.getX()-d.x(),dz=p.getZ()-d.z();
                 if(dx*dx+dz*dz<=48*48)seen|=1<<d.ordinal();
             }
-            s.putInt("visited",seen);
+            if(seen!=oldSeen)s.putInt("visited",seen);
         }
         if(p.tickCount%12==0&&s.getLongOr("pocket_until",0)>tick){
             if(utilityRegion(p)&&held(p,AgarthaGear.POCKET_SUN.get()))tryPocketLight(p);
@@ -397,7 +415,7 @@ public final class GearMechanics {
     private static boolean point(ServerPlayer p){
         if(!inAgartha(p)){message(p,"need_agartha");return false;}
         int seen=data(p).getIntOr("visited",0);FrontierGuide.Destination best=null;double distance=Double.MAX_VALUE;
-        for(var d:FrontierGuide.Destination.values()){
+        for(var d:DESTINATIONS){
             if((seen&(1<<d.ordinal()))!=0)continue;
             double dx=p.getX()-d.x(),dz=p.getZ()-d.z(),s=dx*dx+dz*dz;
             if(s<distance){distance=s;best=d;}

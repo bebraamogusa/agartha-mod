@@ -27,6 +27,10 @@ final class PolarSky implements CustomSkyboxRenderer {
     private static final Identifier MAP=Identifier.fromNamespaceAndPath("agartha","textures/environment/aurora.png");
     private static final int COLS=96, ROWS=48;
     private GpuBuffer dome;
+    // DynamicUniforms.writeTransform makes defensive copies (26.1.2); reuse caller scratch.
+    private final Matrix4f viewScratch=new Matrix4f(),textureScratch=new Matrix4f();
+    private final Vector4f colorScratch=new Vector4f();
+    private final Vector3f offsetScratch=new Vector3f();
 
     private static void point(BufferBuilder mesh,int col,int row) {
         double lng=2*Math.PI*col/COLS,lat=Math.PI*(.5-(double)row/ROWS);
@@ -58,8 +62,8 @@ final class PolarSky implements CustomSkyboxRenderer {
         int count=COLS*ROWS*6;
         var indexBuffer=indices.getBuffer(count);
         float phase=(float)(Math.floorMod(System.nanoTime(),180_000_000_000L)*(2*Math.PI/180_000_000_000L));
-        var matrix=RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(view).setTranslation(0,0,0),
-            new Vector4f(phase,SunEventVisual.state(),SunEventVisual.blend(),1),new Vector3f(),new Matrix4f());
+        var matrix=RenderSystem.getDynamicUniforms().writeTransform(viewScratch.set(view).setTranslation(0,0,0),
+            colorScratch.set(phase,SunEventVisual.state(),SunEventVisual.blend(),1),offsetScratch,textureScratch);
         try(var pass=RenderSystem.getDevice().createCommandEncoder().createRenderPass(()->"Agartha aurora",
                 target.getColorTextureView(),OptionalInt.empty(),target.getDepthTextureView(),OptionalDouble.empty())) {
             pass.setPipeline(LIGHTS);

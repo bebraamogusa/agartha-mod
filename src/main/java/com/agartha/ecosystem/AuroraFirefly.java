@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -23,8 +24,10 @@ public final class AuroraFirefly extends FaunaMob {
     @Override public boolean isPushable(){return false;}
     @Override public boolean canBeLeashed(){return false;}
     private boolean energy(ServerLevel level,BlockPos p) {
-        if(!AgarthaFauna.loaded(level,p.getX(),p.getZ())) return false;
-        var state=level.getBlockState(p);
+        var chunk=level.getChunkSource().getChunkNow(p.getX()>>4,p.getZ()>>4);
+        return chunk!=null && energy(chunk.getBlockState(p));
+    }
+    private static boolean energy(BlockState state) {
         return state.is(AgarthaBlocks.AURORITE.get()) || state.is(AgarthaBlocks.LANTERN.get())
             || state.is(Blocks.OCHRE_FROGLIGHT) || state.is(Blocks.SEA_LANTERN) || state.is(Blocks.LANTERN);
     }
@@ -34,12 +37,19 @@ public final class AuroraFirefly extends FaunaMob {
     }
     private BlockPos findLight(ServerLevel level) {
         BlockPos origin=blockPosition();BlockPos best=null;double nearest=Double.MAX_VALUE;
-        // Max 405 candidates every 100 ticks when lost, 600 when anchored, all restricted to one loaded chunk.
+        int ox=origin.getX(),oy=origin.getY(),oz=origin.getZ(),cx=ox>>4,cz=oz>>4;
+        var chunk=level.getChunkSource().getChunkNow(cx,cz);
+        if(chunk==null)return null;
+        Vec3 here=position();BlockPos.MutableBlockPos probe=new BlockPos.MutableBlockPos();
+        // Exactly the previous 405 max candidates and tie order, in the same loaded chunk;
+        // reuse the chunk/position instead of repeating a chunk lookup for each candidate.
         for(int dy=-2;dy<=2;dy++) for(int dx=-4;dx<=4;dx++) for(int dz=-4;dz<=4;dz++) {
-            BlockPos p=origin.offset(dx,dy,dz);
-            if(!LocalFlight.sameChunk(origin,p) || !energy(level,p)) continue;
-            double d=p.distToCenterSqr(position());
-            if(d<nearest){nearest=d;best=p;}
+            int x=ox+dx,z=oz+dz;
+            if((x>>4)!=cx || (z>>4)!=cz)continue;
+            probe.set(x,oy+dy,z);
+            if(!energy(chunk.getBlockState(probe)))continue;
+            double d=probe.distToCenterSqr(here);
+            if(d<nearest){nearest=d;best=probe.immutable();}
         }
         return best;
     }

@@ -30,16 +30,22 @@ public record QuestState(int bits,boolean open) implements CustomPacketPayload {
         new BlockPos(-40,89,106),new BlockPos(-3,93,156),new BlockPos(5,93,135),
         new BlockPos(8,90,96),new BlockPos(-5,90,220),new BlockPos(-13,89,30),
         new BlockPos(13,89,30),new BlockPos(5,93,148)};
-    private static final String[] STAGES={"hearth/market","hearth/lamps","hearth/feast","archive/signals","hearth/beacons"};
+    private static final Identifier[] STAGES={
+        Identifier.fromNamespaceAndPath("agartha","hearth/market"),
+        Identifier.fromNamespaceAndPath("agartha","hearth/lamps"),
+        Identifier.fromNamespaceAndPath("agartha","hearth/feast"),
+        Identifier.fromNamespaceAndPath("agartha","archive/signals"),
+        Identifier.fromNamespaceAndPath("agartha","hearth/beacons")};
     private static final int[] FIRST={0,1,3,4,8,11};
     public static final int COMPLETE=(1<<11)-1;
     public int next(){return Integer.numberOfTrailingZeros(~bits);}
     static int progress(ServerPlayer p) {
         int bits=0;
+        var advancements=p.level().getServer().getAdvancements();var book=p.getAdvancements();
         for(int i=0;i<STAGES.length;i++){
-            var entry=p.level().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath("agartha",STAGES[i]));
+            var entry=advancements.get(STAGES[i]);
             if(entry==null) continue;
-            var state=p.getAdvancements().getOrStartProgress(entry);
+            var state=book.getOrStartProgress(entry);
             for(int j=FIRST[i];j<FIRST[i+1];j++) {
                 var criterion=state.getCriterion(KEYS[j]);
                 if(criterion!=null && criterion.isDone()) bits|=1<<j;

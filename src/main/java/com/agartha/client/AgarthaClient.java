@@ -28,6 +28,7 @@ public final class AgarthaClient {
     @SubscribeEvent
     public static void registerLights(net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent event) {
         event.registerPipeline(PolarSky.LIGHTS);
+        event.registerPipeline(AgarthaTransitionScreen.TRANSITION);
     }
 
     @SubscribeEvent

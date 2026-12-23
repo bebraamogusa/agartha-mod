@@ -1,6 +1,8 @@
 package com.agartha.client;
 
 import com.agartha.registry.AgarthaSounds;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.RenderPipelines;
 import com.agartha.teleport.AgarthaTeleport;
 import com.agartha.transition.TransitionPayload.Phase;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,6 +18,13 @@ import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 
 public final class AgarthaTransitionScreen extends LevelLoadingScreen {
+    static final RenderPipeline TRANSITION=RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+        .withLocation(Identifier.fromNamespaceAndPath("agartha","pipeline/transition"))
+        .withFragmentShader(Identifier.fromNamespaceAndPath("agartha","core/transition")).build();
+    private static final Identifier ENTER_ART=Identifier.fromNamespaceAndPath("agartha","textures/gui/transition_enter.png");
+    private static final Identifier RETURN_ART=Identifier.fromNamespaceAndPath("agartha","textures/gui/transition_return.png");
+    private static final int ART_WIDTH=1600,ART_HEIGHT=900;
+
     private final long id;
     private final ResourceKey<Level> origin;
     private final long started = Util.getMillis();
@@ -178,56 +187,42 @@ public final class AgarthaTransitionScreen extends LevelLoadingScreen {
         float fade = arrived == 0 ? 1 : strength();
         float frost = smooth(time / 0.35F) * fade;
         float show = smooth((time - 0.30F) / 0.62F) * fade;
-        int cx = width / 2;
-        int horizon = height * 2 / 3;
         boolean home = origin.equals(AgarthaTeleport.AGARTHA_LEVEL);
         int edge = home ? 0xFFEAC8 : 0xB1E2ED;
-        graphics.fillGradient(0, 0, width, height / 4, color(edge, frost * 0.44F), edge);
-        graphics.fillGradient(0, height * 3 / 4, width, height, edge, color(edge, frost * 0.44F));
-        graphics.fillGradient(0, 0, width, height, color(0x102436, show * 0.86F), color(0x416578, show * 0.8F));
-        if (!reduced) {
-            // Fixed crystalline edges grow once. No noise changes between frames.
-            for (int i = 0; i < 36; i++) {
-                int x = i * width / 36, right = (i + 1) * width / 36;
-                int depth = (int)(height * frost * (4 + (i * 13 % 11)) / 100);
-                graphics.fillGradient(x, 0, right, depth, color(edge, frost * .34F), edge);
-                graphics.fillGradient(width-right, height-depth, width-x, height, edge, color(edge, frost * .34F));
+        if(width<=0 || height<=0)return;
+        // First gently darken the actual level; the cinematic illustration fades in, not a flash.
+        graphics.fillGradient(0,0,width,height,color(0x102436,show*.84F),color(0x091725,show*.84F));
+        graphics.fillGradient(0,0,width,height/4,color(edge,frost*.27F),color(edge,0));
+        graphics.fillGradient(0,height*3/4,width,height,color(edge,0),color(edge,frost*.21F));
+
+        // Aspect-cover crop: no distorted architecture, black bars, or UVs outside the source.
+        // Centre framing preserves the inner sun/sanctuary and return gate on atypical displays.
+        int srcWidth=ART_WIDTH,srcHeight=ART_HEIGHT;
+        if((long)width*ART_HEIGHT>(long)height*ART_WIDTH)
+            srcHeight=Math.clamp((int)Math.round(ART_WIDTH*height/(double)width),1,ART_HEIGHT);
+        else srcWidth=Math.clamp((int)Math.round(ART_HEIGHT*width/(double)height),1,ART_WIDTH);
+        int sx=(ART_WIDTH-srcWidth)/2,sy=home?(ART_HEIGHT-srcHeight)/2:Math.min(20,(ART_HEIGHT-srcHeight)/2);
+        int opacity=(int)(Math.clamp(show,0F,1F)*255F);
+        if(opacity>0){
+            int rgba;
+            if(reduced)rgba=color(0xffffff,show);
+            else{
+                // Phase is circular, no discontinuous flash at wrap; shader alone decodes RGB.
+                int phaseByte=(int)(Math.floorMod(Util.getMillis()-started,4200L)*255L/4200L);
+                int amount=(int)(show*255F);
+                rgba=color((phaseByte<<16)|(amount<<8)|(home?255:0),show);
             }
+            graphics.blit(reduced?RenderPipelines.GUI_TEXTURED:TRANSITION,home?RETURN_ART:ENTER_ART,
+                0,0,sx,sy,width,height,srcWidth,srcHeight,ART_WIDTH,ART_HEIGHT,rgba);
         }
-        int radius = Math.max(6, height / 7);
-        int cy = horizon - radius - height / 14;
-        int sun = cx + (home ? radius : 0);
-        int drift = reduced ? 0 : (int)((1 - smooth(time / 1.1F)) * height / 12);
-        for (int k = 6; k > 0; k--) {
-            int r = radius + k * radius / 8;
-            for (int y = -r; y < r; y += 3) {
-                int w = (int)Math.sqrt(r*r - y*y);
-                graphics.fill(sun-w, cy+y+drift, sun+w, cy+y+drift+3, color(0xE2F8FF, show * .055F));
-            }
-        }
-        for (int y = -radius; y <= radius; y++) {
-            int w = (int)Math.sqrt(radius * radius - y * y);
-            graphics.fill(sun - w, cy + y + drift, sun + w + 1, cy + y + drift + 1, color(0xFCFFFF, show));
-        }
-        int unit = Math.max(2, height / 50);
-        for (int side = -1; side <= 1; side += 2) {
-            int x = cx + side * (home ? 5 : 10) * unit;
-            for (int i = 0; i < 4; i++) {
-                int w = (4 - i) * unit / 2 + 1;
-                graphics.fill(x - w, horizon - (i + 1) * 5 * unit, x + w, horizon, color(0x091725, show));
-            }
-            graphics.fill(x - 1, horizon - 24 * unit, x + 1, horizon, color(0x091725, show));
-            graphics.fill(x - 1, horizon - 15 * unit, x + 1, horizon - 14 * unit, color(0xFFDA91, show));
-        }
-        for (int i = 0; i < 5; i++) {
-            int w = (9 - i) * unit;
-            graphics.fill(cx - w, horizon - (i + 1) * unit, cx + w, horizon, color(0x142C3C, show));
-        }
-        graphics.fillGradient(0, horizon, width, height, color(0x091725, show), color(0x091725, show * 0.7F));
-        centered(graphics, home ? "transition.agartha.home" : "transition.agartha.title",
-            horizon + 10, width - 18, color(0xFFF5DC, show));
-        if (time > 1.8F) centered(graphics, "transition.agartha.wait",
-            horizon + 26, width - 18, color(0xDEEFF3, show * smooth((time - 1.8F) / .4F)));
+        // Localized status never baked into the artwork. No fictional percentage or timer.
+        int titleY=Math.max(2,height-Math.max(24,Math.min(46,height/7)));
+        graphics.fillGradient(0,Math.max(0,titleY-20),width,height,color(0x07121F,0),color(0x07121F,show*.84F));
+        int available=Math.max(1,width-18);
+        centered(graphics,home?"transition.agartha.home":"transition.agartha.title",
+            titleY,available,color(0xFFF5DC,show));
+        if(time>1.8F && titleY+19<height)centered(graphics,"transition.agartha.wait",
+            titleY+15,available,color(0xDEEFF3,show*smooth((time-1.8F)/.4F)));
     }
     private void centered(GuiGraphicsExtractor graphics, String key, int y, int availableWidth, int color) {
         Component text = Component.translatable(key);

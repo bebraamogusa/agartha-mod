@@ -117,6 +117,7 @@ Desktop.ini
 !/docs/REFERENCES.md
 !/docs/RELEASE-0.13.0.md
 !/docs/RELEASE-1.0.0-rc.1.md
+!/docs/RELEASE-1.0.0-rc.2.md
 !/docs/agartha-art-style.md
 
 # Development tools: publish only reviewed portable sources. Local tool clones,
@@ -129,6 +130,30 @@ Desktop.ini
 !/tools/FaunaArt010.py
 !/tools/generate_ritual.py
 !/tools/route-qa/
+/tools/route-qa/**
+!/tools/route-qa/**/
+!/tools/route-qa/README.md
+!/tools/route-qa/SHADERS.md
+!/tools/route-qa/RouteQA.java
+!/tools/route-qa/check-residents.ps1
+!/tools/route-qa/check_archive.py
+!/tools/route-qa/check_crystal_footprint.py
+!/tools/route-qa/check_package.py
+!/tools/route-qa/check_shaders.py
+!/tools/route-qa/qa.init.gradle
+!/tools/route-qa/resources/META-INF/neoforge.mods.toml
+!/tools/route-qa/headless/Checks.java
+!/tools/route-qa/headless/CrystalSlope.java
+!/tools/route-qa/headless/empty.py
+!/tools/route-qa/headless/resources/META-INF/neoforge.mods.toml
+!/tools/route-qa/headless/resources/data/gardenchecks/structure/empty.nbt
+!/tools/route-qa/headless/resources/data/gardenchecks/structure/slope.nbt
+!/tools/route-qa/public-smoke/README.md
+!/tools/route-qa/public-smoke/smoke.init.gradle
+!/tools/route-qa/public-smoke/resources/META-INF/neoforge.mods.toml
+!/tools/route-qa/public-smoke/resources/data/gardenchecks/structure/empty.nbt
+!/tools/route-qa/public-smoke/src/balancechecks/BalanceChecks.java
+!/tools/route-qa/public-smoke/src/decorbookchecks/DecorBookChecks.java
 /tools/route-qa/profile/
 
 # Never publish photo-derived private editions or reference artwork, even if copied

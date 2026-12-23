@@ -92,6 +92,7 @@ final class SunTravel {
         if(p!=null)p.sendSystemMessage(Component.translatable(success?"sun.agartha.arrived":"sun.agartha.passage_failed"),true);
     }
     static void tick(ServerTickEvent.Post event){
+        if(PENDING.isEmpty())return;
         for(Journey j:PENDING.values().toArray(Journey[]::new)){
             ServerPlayer p=event.getServer().getPlayerList().getPlayer(j.id);
             if(p==null||!eligible(p)||!p.level().dimension().equals(j.from)||p.position().distanceToSqr(j.start)>64

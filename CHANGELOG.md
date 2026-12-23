@@ -2,6 +2,17 @@
 
 Changes are listed newest first. Historical entries describe verified development artifacts, not necessarily public Git tags or releases. The initial public source snapshot matches 0.13.0.
 
+## 1.0.0-rc.2 - Generation and atmosphere
+
+- Reduced redundant height/density work in the frontier noise graph; the faster per-column path is enabled only for a proven Y-invariant supported graph. Unknown or replaced graphs retain the conservative path.
+- Added sparse, biome-specific scenic features: a Silver Forest shrine, Crystal Caves outcrop, Frozen Lake ice arch/spire, Solar Fields sundial ruin and Floating Islands beacon. They do not replace quest landmarks or regenerate existing terrain.
+- Refined wildlife/encounter retries, resident and gear lookups, and client route/text caching while preserving existing identities and progression.
+- Redesigned directional entry/return screens with different original cinematic illustrations, an isolated animated GLSL transition, a reduced-effects static alternative, and preserved effects-off behavior.
+- Refreshed the starfield and animated aurora, while keeping Great Aurora, Polar Storm, Starfall, Sun Festival and Eclipse; added crystal mote, aurora wisp and frost spark particles with bounded context-aware spawning.
+- Added portable opt-in package/smoke and GLSL validation tools; pinned CI action revisions and Gradle wrapper checksum.
+
+**Verification:** exact clean build; 62/62 required headless GameTests; both packaged GLSL fragment/vertex pairs passed static syntax/link checks; independent packaged art and privacy audit passed. Controlled three-run headless tests on the exact final artifact reduced median cold city generation from 33,086 to 7,228 ms and junction generation from 23,286 to 5,051 ms, with identical checked terrain; a separate density-only comparison also reduced structure-enabled generation by 77.2%. No client FPS, driver-rendering or complete manual route claim. See [release evidence](docs/RELEASE-1.0.0-rc.2.md).
+
 ## 1.0.0-rc.1 - Release candidate
 
 - Added 27 decorative blocks/items, 40 crafting/stonecutting recipes and 13 recipe-book unlock groups.
@@ -60,3 +71,4 @@ The following SHA-256 values identify the locally verified distribution binaries
 | 0.12.0 | `agartha-0.12.0.jar` | 5,283,082 | `67fe55e63502afc7f494b022123aaa30025ee5f296afa45f1cea9797ff66f5e7` |
 | 0.13.0 | `agartha-0.13.0.jar` | 5,569,703 | `f3b56dc68ce374c95a193f1aecc14468b300dbd2f783f6b6e828803c928d6835` |
 | 1.0.0-rc.1 | `agartha-1.0.0-rc.1.jar` | 5,734,203 | `8567a897fc4e7e9f51e40efb90b046fa0c538c03d4fd723d6e78387a24a25ceb` |
+| 1.0.0-rc.2 | `agartha-1.0.0-rc.2.jar` | 6,602,696 | `a094418c731149e85225384959c74e474b53eadbfd9668ea0e50581ea127c88d` |

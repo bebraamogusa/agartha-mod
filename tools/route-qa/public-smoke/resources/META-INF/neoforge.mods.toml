@@ -1,0 +1,11 @@
+license="MIT"
+
+[[mods]]
+modId="decorbookchecks"
+version="1.0"
+displayName="Agartha public smoke - recipe book"
+
+[[mods]]
+modId="balancechecks"
+version="1.0"
+displayName="Agartha public smoke - recipe and loot"

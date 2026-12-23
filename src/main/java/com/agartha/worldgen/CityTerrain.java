@@ -29,14 +29,19 @@ public record CityTerrain(DensityFunction input) implements DensityFunction {
         double ridge = smooth((radius - 215.0) / 185.0) * (1.0 - smooth((radius - 400.0) / 220.0));
 
         // even 8+4 lobes, phase-shifted: mirrored across every axis (no seam), min 0.44 so lobes never collapse
-        double theta = Math.atan2(z, x);
-        double peaks = 0.72 + 0.18 * Math.cos(8.0 * theta + 0.5) + 0.10 * Math.cos(4.0 * theta - 0.9);
+        double ridgeHeight = 0.0;
+        if (ridge != 0.0) {
+            double theta = Math.atan2(z, x);
+            double peaks = 0.72 + 0.18 * Math.cos(8.0 * theta + 0.5) + 0.10 * Math.cos(4.0 * theta - 0.9);
+            ridgeHeight = 85.0 * ridge * peaks;
+        }
 
         // Ease the square plateau into foothills outside the structure footprint.
         double clearance = Math.max(Math.abs(x)-124, Math.max(-156-z,z-240));
-        double foothills = smooth(clearance/36) * (1-smooth((radius-210)/100))
+        double foothillWeight = smooth(clearance/36) * (1-smooth((radius-210)/100));
+        double foothills = foothillWeight == 0.0 ? 0.0 : foothillWeight
             * (10+5*Math.sin(x*.061+z*.035)+4*Math.cos(z*.077-x*.019));
-        return 88.0 + dev * blend + 85.0 * ridge * peaks + foothills;
+        return 88.0 + dev * blend + ridgeHeight + foothills;
     }
 
     @Override

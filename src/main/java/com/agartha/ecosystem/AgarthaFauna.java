@@ -125,6 +125,8 @@ public final class AgarthaFauna {
     // deer from a player or manufacture replacements simply because an entity's chunk is unloaded.
     private static final class Ledger extends SavedData {
         private int mask;
+        // Retry bookkeeping is transient. Only the original settled mask is serialized.
+        private final long[] retryAfter=new long[HABITATS.length];
         private Ledger() { this(0); }
         private Ledger(int mask) { this.mask=mask; }
         private static final Codec<Ledger> CODEC = RecordCodecBuilder.create(i ->
@@ -133,7 +135,10 @@ public final class AgarthaFauna {
         private static final SavedDataType<Ledger> TYPE = new SavedDataType<>(
             Identifier.fromNamespaceAndPath(Agartha.MODID,"wildlife_habitats"),Ledger::new,CODEC);
         boolean settled(int id) { return (mask & 1 << id) != 0; }
-        void settle(int id) { mask |= 1 << id; setDirty(); }
+        boolean allSettled() { int all=(1<<HABITATS.length)-1;return (mask&all)==all; }
+        boolean retryReady(int id,long now) { return now>=retryAfter[id]; }
+        void delayRetry(int id,long now) { retryAfter[id]=now+200; }
+        void settle(int id) { if(!settled(id)){mask |= 1 << id;setDirty();} }
     }
 
     private static void nearbyHabitats(PlayerTickEvent.Post event) {
@@ -141,10 +146,14 @@ public final class AgarthaFauna {
             || !player.level().dimension().equals(AgarthaTeleport.AGARTHA_LEVEL)
             || Math.floorMod(player.tickCount+player.getId(),100)!=0) return;
         ServerLevel level=player.level();
-        Ledger ledger=level.getDataStorage().computeIfAbsent(Ledger.TYPE);
+        Ledger ledger=null;
+        long now=level.getGameTime();
         for (Habitat h:HABITATS) {
             double dx=player.getX()-h.x(), dz=player.getZ()-h.z();
-            if (ledger.settled(h.id()) || dx*dx+dz*dz>96*96 || !loaded(level,h.x(),h.z())) continue;
+            if (dx*dx+dz*dz>96*96 || (ledger!=null && ledger.settled(h.id())) || !loaded(level,h.x(),h.z())) continue;
+            if(ledger==null)ledger=level.getDataStorage().computeIfAbsent(Ledger.TYPE);
+            if(ledger.allSettled())return;
+            if(ledger.settled(h.id()) || !ledger.retryReady(h.id(),now))continue;
             // Recovery for an already loaded occupant of this slot (e.g. data recovered separately).
             AABB around=new AABB(h.x()-24,65,h.z()-24,h.x()+24,230,h.z()+24);
             if (!level.getEntitiesOfClass(FaunaMob.class,around,m -> m.habitatSlot()==h.id()).isEmpty()) {
@@ -152,6 +161,8 @@ public final class AgarthaFauna {
                 continue;
             }
             if (spawn(level,h)) ledger.settle(h.id());
+            else if(candidateChunksReady(level,h.x(),h.z(),h.kind()==Kind.WHALE?6:4))
+                ledger.delayRetry(h.id(),now);
         }
     }
 
@@ -210,6 +221,17 @@ public final class AgarthaFauna {
             mob.setHomeTo(chosen,h.kind()==Kind.FOX ? 18 : 12);
         }
         return level.isPositionEntityTicking(mob.blockPosition()) && level.addFreshEntity(mob);
+    }
+
+    /** Delay only scans of genuinely available but invalid habitats. A missing neighbor
+     * is not a failed habitat: next normal player poll can retry as soon as it loads. */
+    static boolean candidateChunksReady(ServerLevel level,int x,int z,int radius) {
+        BlockPos.MutableBlockPos probe=new BlockPos.MutableBlockPos();
+        for(int cx=(x-radius)>>4;cx<=(x+radius)>>4;cx++)for(int cz=(z-radius)>>4;cz<=(z+radius)>>4;cz++) {
+            if(level.getChunkSource().getChunkNow(cx,cz)==null
+                || !level.isPositionEntityTicking(probe.set(cx<<4,89,cz<<4)))return false;
+        }
+        return true;
     }
 
     static boolean loaded(ServerLevel level,int x,int z) {

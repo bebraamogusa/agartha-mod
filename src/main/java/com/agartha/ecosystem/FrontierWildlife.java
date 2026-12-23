@@ -38,6 +38,7 @@ public final class FrontierWildlife {
 
     private static final class Ledger extends SavedData {
         private int mask;
+        private final long[] retryAfter=new long[SITES.length];
         private Ledger(){this(0);}
         private Ledger(int mask){this.mask=mask;}
         private static final Codec<Ledger> CODEC=RecordCodecBuilder.create(i ->
@@ -45,7 +46,10 @@ public final class FrontierWildlife {
         private static final SavedDataType<Ledger> TYPE=new SavedDataType<>(
             Identifier.fromNamespaceAndPath("agartha","frontier_habitats"),Ledger::new,CODEC);
         boolean has(int bit){return (mask & 1<<bit)!=0;}
-        void mark(int bit){mask|=1<<bit;setDirty();}
+        boolean allSettled(){int all=(1<<SITES.length)-1;return (mask&all)==all;}
+        boolean retryReady(int bit,long now){return now>=retryAfter[bit];}
+        void delayRetry(int bit,long now){retryAfter[bit]=now+200;}
+        void mark(int bit){if(!has(bit)){mask|=1<<bit;setDirty();}}
     }
 
     /** The actual generated cache; never searches an unloaded chunk or fabricates a coordinate. */
@@ -61,12 +65,15 @@ public final class FrontierWildlife {
 
     private static boolean genuineSolar(ServerLevel l,int x,int z){
         // The landmark feature plants the flower/sand patch near z+4; don't settle on old vacant terrain.
+        BlockPos.MutableBlockPos probe=new BlockPos.MutableBlockPos();
         for(int dx=-3;dx<=3;dx++)for(int dz=1;dz<=7;dz++){
             int bx=x+dx,bz=z+dz;
-            if(!AgarthaFauna.loaded(l,bx,bz))continue;
-            int y=l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,bx,bz);
+            var chunk=l.getChunkSource().getChunkNow(bx>>4,bz>>4);
+            if(chunk==null)continue;
+            // ChunkAccess height is last occupied, while Level height is first available.
+            int y=chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,bx,bz)+1;
             for(int dy=-2;dy<=1;dy++){
-                var state=l.getBlockState(new BlockPos(bx,y+dy,bz));
+                var state=chunk.getBlockState(probe.set(bx,y+dy,bz));
                 if(state.is(FrontierBlocks.DAWN_FLOWER.get())||state.is(FrontierBlocks.STAR_SAND.get()))return true;
             }
         }
@@ -94,19 +101,31 @@ public final class FrontierWildlife {
         if(!(event.getEntity() instanceof ServerPlayer p)||!p.isAlive()||p.isSpectator()
             ||!p.level().dimension().equals(AgarthaTeleport.AGARTHA_LEVEL)
             ||Math.floorMod(p.tickCount+p.getId(),100)!=0)return;
-        ServerLevel l=p.level();Ledger ledger=null;
+        ServerLevel l=p.level();Ledger ledger=null;long now=l.getGameTime();
         for(Site s:SITES){
             double dx=p.getX()-s.x,dz=p.getZ()-s.z;
-            if(dx*dx+dz*dz>96*96||!AgarthaFauna.loaded(l,s.x,s.z))continue;
+            if(dx*dx+dz*dz>96*96||(ledger!=null&&ledger.has(s.bit))||!AgarthaFauna.loaded(l,s.x,s.z))continue;
             if(ledger==null)ledger=l.getDataStorage().computeIfAbsent(Ledger.TYPE);
-            if(ledger.has(s.bit)||!landmark(l,s))continue;
+            if(ledger.allSettled())return;
+            if(ledger.has(s.bit)||!ledger.retryReady(s.bit,now))continue;
+            if(!landmark(l,s)){
+                if(failedProbeComplete(l,s))ledger.delayRetry(s.bit,now);
+                continue;
+            }
             int slot=100+s.bit;
             AABB around=new AABB(s.x-64,45,s.z-64,s.x+64,245,s.z+64);
             if(!l.getEntitiesOfClass(FaunaMob.class,around,m->m.habitatSlot()==slot).isEmpty()){
                 ledger.mark(s.bit);continue;
             }
             if(spawn(l,s,slot))ledger.mark(s.bit);
+            else if(failedProbeComplete(l,s))ledger.delayRetry(s.bit,now);
         }
+    }
+
+    private static boolean failedProbeComplete(ServerLevel l,Site s){
+        if(!AgarthaFauna.candidateChunksReady(l,s.x,s.z,8))return false;
+        // The whale's actual island landmark is in a separate chunk from the spawn point.
+        return s.kind!=Kind.WHALE||AgarthaFauna.loaded(l,8,1288);
     }
 
     private static boolean spawn(ServerLevel l,Site s,int slot){

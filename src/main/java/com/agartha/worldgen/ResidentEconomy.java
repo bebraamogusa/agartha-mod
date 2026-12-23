@@ -29,10 +29,12 @@ public final class ResidentEconomy {
 
         final String path;
         final int bonus;
+        final Identifier id;
 
         Contract(String path, int bonus) {
             this.path = path;
             this.bonus = bonus;
+            this.id = Identifier.fromNamespaceAndPath(Agartha.MODID,"economy/"+path);
         }
     }
 
@@ -124,8 +126,12 @@ public final class ResidentEconomy {
     }
 
     public static int reputation(ServerPlayer player) {
-        return tierFor(QuestState.progress(player), completed(player, Contract.GARDEN),
-            completed(player, Contract.FORGE), completed(player, Contract.ARCHIVE));
+        int bits=QuestState.progress(player);
+        // Same monotone rule; no later advancement lookup can affect an earlier tier.
+        boolean garden=(bits&255)==255&&completed(player,Contract.GARDEN);
+        boolean forge=garden&&(bits&QuestState.COMPLETE)==QuestState.COMPLETE&&completed(player,Contract.FORGE);
+        boolean archive=forge&&completed(player,Contract.ARCHIVE);
+        return tierFor(bits,garden,forge,archive);
     }
 
     /** Pure progression rule, usable in tests without accessing the client. */
@@ -149,7 +155,9 @@ public final class ResidentEconomy {
     }
 
     public static boolean canTrade(ServerPlayer player, String role) {
-        return !role.equals("guard") && reputation(player) >= requiredReputation(role);
+        if(role.equals("guard"))return false;
+        int required=requiredReputation(role);
+        return required==0||reputation(player)>=required;
     }
 
     private static Component rank(int tier) {
@@ -172,7 +180,7 @@ public final class ResidentEconomy {
         if (contract == null) return;
         var advancements = player.getAdvancements();
         var entry = player.level().getServer().getAdvancements()
-            .get(Identifier.fromNamespaceAndPath(Agartha.MODID, "economy/" + contract.path));
+            .get(contract.id);
         // Vanilla player advancements persist across death/relogin. The boolean
         // award result is the one-time guard; repeated/restocked trades still pay
         // their ordinary coin output but never repeat this contract bonus.
@@ -201,7 +209,7 @@ public final class ResidentEconomy {
 
     private static boolean completed(ServerPlayer player, Contract contract) {
         var entry = player.level().getServer().getAdvancements()
-            .get(Identifier.fromNamespaceAndPath(Agartha.MODID, "economy/" + contract.path));
+            .get(contract.id);
         if (entry == null) return false;
         var criterion = player.getAdvancements().getOrStartProgress(entry).getCriterion("complete");
         return criterion != null && criterion.isDone();

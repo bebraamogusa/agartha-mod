@@ -5,6 +5,12 @@ import com.agartha.worldgen.QuestState;
 import com.agartha.worldgen.Resident;
 import java.util.*;
 import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.Font;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.FormattedCharSequence;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
@@ -22,7 +28,8 @@ final class QuestHud {
     private static final int[] FIRST={0,1,3,4,8,11};
     private static BlockPos lastStart,lastVia;
     private static int planned;
-    static void reset(){lastStart=null;state=null;target=null;route=List.of();completedAt=0;}
+    private static HudLayout layout;
+    static void reset(){lastStart=null;state=null;target=null;route=List.of();completedAt=0;layout=null;}
     static void update(QuestState next) {
         if(state==null || next.bits()!=state.bits()) {
             target=null;
@@ -35,6 +42,59 @@ final class QuestHud {
         state=next;
     }
     private static Component tr(String id,Object... args){return Component.translatable("trail.agartha."+id,args);}
+    // The font splitter performs locale-aware wrapping/reordering; cache only display data.
+    // LanguageManager injects a new Language on reload; changing font or GUI width also invalidates.
+    private static final class HudLayout {
+        final Font font;
+        final Language language;
+        final int width,step,bits,countWidth,chapter;
+        final List<FormattedCharSequence> lines;
+        final FormattedCharSequence count;
+        final FormattedCharSequence[] titles=new FormattedCharSequence[5],summaries=new FormattedCharSequence[5];
+        final boolean[] done=new boolean[5];
+        private InputConstants.Key keyCode;
+        private KeyModifier keyModifier;
+        private FormattedCharSequence keyText;
+        private int keyWidth;
+        private int distance=Integer.MIN_VALUE;
+        private Component distanceText;
+
+        HudLayout(Font font,Language language,int width,int step,int bits){
+            this.font=font;this.language=language;this.width=width;this.step=step;this.bits=bits;
+            int c=0;
+            while(c<4 && step>=FIRST[c+1])c++;
+            chapter=c;
+            lines=font.split(tr("step"+step),width-18);
+            String raw=Integer.bitCount(bits)+" / 11";
+            countWidth=font.width(raw);
+            count=language.getVisualOrder(FormattedText.of(raw));
+            for(int j=0;j<5;j++){
+                titles[j]=tr("title"+j).getVisualOrderText();
+                int known=0,total=FIRST[j+1]-FIRST[j];
+                for(int i=FIRST[j];i<FIRST[j+1];i++)known+=(bits>>i)&1;
+                done[j]=known==total;
+                summaries[j]=language.getVisualOrder(FormattedText.of(known+"/"+total));
+            }
+        }
+        boolean matches(Font f,Language l,int w,int n,int b){
+            return font==f && language==l && width==w && step==n && bits==b;
+        }
+        Component distanceText(int value){
+            if(distanceText==null || value!=distance){
+                distance=value;distanceText=tr("distance",value);
+            }
+            return distanceText;
+        }
+        void updateKey(){
+            var code=KEY.getKey();
+            var modifier=KEY.getKeyModifier();
+            if(keyText!=null && code.equals(keyCode) && modifier==keyModifier)return;
+            keyCode=code;keyModifier=modifier;
+            String key=KEY.getTranslatedKeyMessage().getString()+" • "+tr("journal").getString();
+            keyWidth=font.width(key);
+            keyText=language.getVisualOrder(FormattedText.of(key));
+        }
+    }
     private static boolean active(Minecraft mc) {
         return mc.player!=null && mc.level!=null && mc.level.dimension().equals(AgarthaTeleport.AGARTHA_LEVEL);
     }
@@ -99,17 +159,19 @@ final class QuestHud {
         if(state==null || mode==2 || !active(mc) || mc.options.hideGui || mc.screen!=null) return;
         int n=state.next();
         if(n>=11 && mode==0 && mc.player.tickCount-completedAt>160) return;
-        int chapter=0;
-        while(chapter<4 && n>=FIRST[chapter+1]) chapter++;
         int w=Math.min(205,g.guiWidth()-22),x=9,y=16;
         var font=mc.font;
-        var lines=font.split(tr("step"+n),w-18);
+        var language=Language.getInstance();
+        if(layout==null || !layout.matches(font,language,w,n,state.bits()))
+            layout=new HudLayout(font,language,w,n,state.bits());
+        var display=layout;
+        display.updateKey();
+        var lines=display.lines;
         int height=39+lines.size()*10+(mode==1?61:0);
         g.fill(x,y,x+w,y+height,0xc111192b);
         g.fill(x,y,x+2,y+height,0xffedc475);
-        g.text(font,tr("title"+chapter),x+8,y+6,0xffffda8b);
-        String count=Integer.bitCount(state.bits())+" / 11";
-        g.text(font,count,x+w-font.width(count)-7,y+6,0xfff8eaca);
+        g.text(font,display.titles[display.chapter],x+8,y+6,0xffffda8b);
+        g.text(font,display.count,x+w-display.countWidth-7,y+6,0xfff8eaca);
         int row=y+19;
         for(var line:lines){g.text(font,line,x+8,row,0xfff0f5ff);row+=10;}
         for(int j=0;j<11;j++) {
@@ -119,17 +181,14 @@ final class QuestHud {
         }
         if(n<11 && target!=null) {
             int dist=(int)Math.sqrt(target.distSqr(mc.player.blockPosition()));
-            g.text(font,tr("distance",dist),x+8,row+8,0xffa7e5ff);
+            g.text(font,display.distanceText(dist),x+8,row+8,0xffa7e5ff);
         }
-        var key=KEY.getTranslatedKeyMessage().getString()+" • "+tr("journal").getString();
-        g.text(font,key,x+w-7-font.width(key),row+8,0xffd0d7e5);
+        g.text(font,display.keyText,x+w-7-display.keyWidth,row+8,0xffd0d7e5);
         if(mode==1) {
             for(int j=0;j<5;j++) {
-                int known=0,total=FIRST[j+1]-FIRST[j];
-                for(int i=FIRST[j];i<FIRST[j+1];i++) known+=(state.bits()>>i)&1;
                 int yy=row+22+j*11;
-                g.text(font,tr("title"+j),x+8,yy,known==total?0xff77e4c4:0xffe6daac);
-                g.text(font,known+"/"+total,x+w-30,yy,0xffe6daac);
+                g.text(font,display.titles[j],x+8,yy,display.done[j]?0xff77e4c4:0xffe6daac);
+                g.text(font,display.summaries[j],x+w-30,yy,0xffe6daac);
             }
         }
     }

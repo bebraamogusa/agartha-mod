@@ -81,6 +81,7 @@ public final class LowerAgartha {
         if(!success&&p!=null&&p.connection!=null&&p.connection.isAcceptingMessages())LowerQuest.say(p,"lift_failed");
     }
     private static void tick(ServerTickEvent.Post event){
+        if(PENDING.isEmpty())return;
         for(UUID id:PENDING.keySet().toArray(UUID[]::new)){
             Lift j=PENDING.get(id);if(j==null)continue;
             ServerPlayer p=event.getServer().getPlayerList().getPlayer(id);

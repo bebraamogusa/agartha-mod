@@ -1,4 +1,5 @@
 {
   "type": "agartha:frontier_density",
-  "height": "agartha:frontier_height"
+  "height": "agartha:frontier_height",
+  "column_invariant": true
 }

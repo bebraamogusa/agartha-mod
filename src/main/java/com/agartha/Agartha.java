@@ -19,6 +19,7 @@ public class Agartha {
         AgarthaBlocks.BLOCKS.register(modEventBus);
         AgarthaItems.ITEMS.register(modEventBus);
         AgarthaSounds.SOUNDS.register(modEventBus);
+        com.agartha.particle.AgarthaParticles.register(modEventBus);
         modEventBus.addListener(TransitionPayload::register);
         AgarthaWorldgen.register(modEventBus);
         com.agartha.registry.FrontierBlocks.register(modEventBus);

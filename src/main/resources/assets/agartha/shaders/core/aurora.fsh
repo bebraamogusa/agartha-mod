@@ -13,22 +13,23 @@ void main() {
     float az = 6.28318530718*texCoord0.x;
     float time = ColorModulator.x;
     vec3 glow = vec3(0.0);
+    // Three coherent curtains: slow sweeping edge, folded fine rays and violet high-altitude fringe.
+    // 6 trigonometric expressions per ribbon rather than the old 11; retain layers, no render-scale cut.
     if (latitude>0.0 && latitude<86.0) {
-        float fade = smoothstep(0.0,12.0,latitude)*(1.0-smoothstep(66.0,86.0,latitude));
+        float fade = smoothstep(0.0,12.0,latitude)*(1.0-smoothstep(69.0,86.0,latitude));
         for (int i=0; i<3; ++i) {
             float k=float(i);
-            float a=az+1.93*k+0.002*latitude;
-            float bend=sin(3.0*a+time)+0.4*sin(7.0*a-2.0*time);
-            float edge=18.0+13.0*k+8.0*sin(2.0*a+time)+4.0*sin(5.0*a+bend-2.0*time)
-                       +1.6*sin(12.0*a+3.0*time);
+            float a=az+1.93*k+0.0015*latitude;
+            float fold=sin(7.0*a-2.0*time);
+            float edge=17.0+15.0*k+9.2*sin(2.0*a+time)+4.2*sin(5.0*a+fold-2.0*time);
             float y=latitude-edge;
-            float fold=a+0.04*sin(8.0*a+time)+0.006*sin(23.0*a-3.0*time);
-            float rays=0.68+0.16*sin(88.0*fold-6.0*time)+0.11*sin(207.0*fold+8.0*time)
-                         +0.05*cos(433.0*fold-14.0*time);
-            float power=fade*rays*(0.68+0.32*cos(4.0*a+2.0*time));
-            vec3 tint=i==2 ? vec3(0.31,0.44,0.78) : mix(vec3(0.03,0.87,0.54),vec3(0.06,0.7,0.91),k);
-            glow+=power*(tint*(bell(y/(y<0.0 ? 1.65 : 9.0))+0.55*bell(y/2.5))
-                          +vec3(0.38,0.09,0.52)*bell((y-10.0)/7.0));
+            float rays=0.70+0.21*sin(88.0*a+3.8*fold-6.0*time)+0.09*sin(207.0*a+8.0*fold+8.0*time);
+            float power=fade*rays*(0.78+0.22*cos(4.0*a+2.0*time));
+            vec3 tint=i==0 ? vec3(0.045,0.82,0.52) : i==1 ? vec3(0.05,0.66,0.88) : vec3(0.31,0.40,0.77);
+            float curtain=bell(y/(y<0.0 ? 1.65 : 9.5));
+            float brightEdge=bell(y/1.9);
+            float fringe=bell((y-10.0)/7.0);
+            glow+=power*(tint*(0.83*curtain+0.67*brightEdge)+vec3(0.28,0.08,0.50)*fringe);
         }
     }
     int eventState=int(floor(ColorModulator.y+0.5));
@@ -57,7 +58,7 @@ void main() {
     if(eventState==4) {
         glow+=strength*vec3(0.16,0.073,0.022)*bell(latitude/15.0);
     }
-    // A fixed artificial sun, separate from the aurora. No strobe.
+    // Fixed artificial inner sun, separate from the aurora. Eclipse darkens it continuously.
     float latRad=radians(latitude);
     float sunLat=radians(42.0);
     float dist=degrees(acos(clamp(sin(latRad)*sin(sunLat)+cos(latRad)*cos(sunLat)*cos(az-2.40),-1.0,1.0)));

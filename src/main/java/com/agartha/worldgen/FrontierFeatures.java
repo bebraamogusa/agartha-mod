@@ -36,6 +36,7 @@ public final class FrontierFeatures {
     public static final Supplier<Feature<NoneFeatureConfiguration>> SOLAR_FIELD_BLOOM=add("solar_field_bloom",Kind.FIELD);
     public static final Supplier<Feature<NoneFeatureConfiguration>> ISLAND_OBSERVATORY=add("island_observatory",Kind.ISLAND);
     public static final Supplier<Feature<NoneFeatureConfiguration>> FRONTIER_TRAIL=add("frontier_trail",Kind.TRAIL);
+    public static final Supplier<Feature<NoneFeatureConfiguration>> FRONTIER_DECOR=FEATURES.register("frontier_decor",FrontierDecor::new);
 
     public static void register(IEventBus bus){FEATURES.register(bus);}
 

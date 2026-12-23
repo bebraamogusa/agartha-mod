@@ -1,0 +1,70 @@
+// Opt-in public smoke only. Do not combine with the old route-qa init script.
+gradle.projectsEvaluated {
+    def p = gradle.rootProject
+    def version = p.property('mod_version').toString()
+    if (!(version ==~ /[A-Za-z0-9._+\-]+/) || version in ['.', '..']) {
+        throw new GradleException('Refusing unsafe smoke version')
+    }
+    def base = p.file("build/public-smoke/${version}")
+    def game = new File(base, 'gametest')
+    def mods = new File(game, 'mods')
+    def fixtureRoot = p.file('tools/route-qa/public-smoke')
+    def verifyIsolation = {
+        def expected = p.projectDir.canonicalFile.toPath().resolve('build/public-smoke').normalize()
+        if (!base.canonicalFile.toPath().startsWith(expected) ||
+            !game.canonicalFile.toPath().startsWith(base.canonicalFile.toPath()) ||
+            !mods.canonicalFile.toPath().startsWith(game.canonicalFile.toPath())) {
+            throw new GradleException('Public smoke directory is outside its isolated build folder')
+        }
+    }
+    verifyIsolation()
+    def compileFixture = p.tasks.register('compilePublicSmokeChecks', JavaCompile) {
+        dependsOn p.tasks.named('classes')
+        source(p.fileTree(new File(fixtureRoot, 'src')) { include '**/*.java' })
+        classpath = p.sourceSets.main.compileClasspath + p.sourceSets.main.output
+        destinationDirectory.set(new File(base, 'classes'))
+        javaCompiler.set(p.javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(25) })
+        options.encoding = 'UTF-8'
+        doFirst { verifyIsolation() }
+    }
+    def fixture = p.tasks.register('publicSmokeFixtureJar', Jar) {
+        dependsOn compileFixture
+        archiveFileName.set('agartha-public-smoke-qa.jar')
+        destinationDirectory.set(new File(base, 'fixture'))
+        from(compileFixture.flatMap { it.destinationDirectory })
+        from(new File(fixtureRoot, 'resources'))
+        doFirst { verifyIsolation() }
+    }
+    def production = p.tasks.named('jar', Jar)
+    def stage = p.tasks.register('stagePublicSmoke', Copy) {
+        dependsOn production, fixture
+        from(production.flatMap { it.archiveFile })
+        from(fixture.flatMap { it.archiveFile })
+        into(mods)
+        doFirst {
+            verifyIsolation()
+            // Never clean arbitrary mods or a world. Reject any unexpected file.
+            def expected = [production.get().archiveFile.get().asFile.name,
+                            fixture.get().archiveFile.get().asFile.name] as Set
+            if (mods.exists() && (mods.listFiles() ?: []).any { !it.isFile() || !expected.contains(it.name) }) {
+                throw new GradleException('Unexpected file in dedicated public-smoke mods folder; nothing deleted')
+            }
+        }
+    }
+    p.neoForge.runs.gameTestServer {
+        gameDirectory = game
+        loadedMods = [] // Use the packaged production JAR staged in isolated mods.
+    }
+    p.tasks.named('runGameTestServer').configure {
+        dependsOn stage
+        doFirst {
+            verifyIsolation()
+            def expected = [production.get().archiveFile.get().asFile.name,
+                            fixture.get().archiveFile.get().asFile.name] as Set
+            def actual = (mods.listFiles() ?: [])*.name as Set
+            if (actual != expected) {
+                throw new GradleException('Expected exactly production and smoke QA JARs in isolated mods folder')
+            }
+        }
+    }
+}

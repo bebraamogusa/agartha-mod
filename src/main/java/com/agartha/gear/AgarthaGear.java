@@ -70,6 +70,7 @@ public final class AgarthaGear {
     private static Map<ArmorType,Integer> defense(int boots,int legs,int chest,int head) {
         return Map.of(ArmorType.BOOTS,boots,ArmorType.LEGGINGS,legs,ArmorType.CHESTPLATE,chest,ArmorType.HELMET,head);
     }
+    private static final Tier[] TIERS=Tier.values();
     public static final ArmorType[] HUMANOID={ArmorType.HELMET,ArmorType.CHESTPLATE,ArmorType.LEGGINGS,ArmorType.BOOTS};
     private static final EnumMap<Tier,EnumMap<ArmorType,DeferredItem<Item>>> ARMOR = new EnumMap<>(Tier.class);
 
@@ -140,6 +141,14 @@ public final class AgarthaGear {
     public static boolean fullSet(net.minecraft.world.entity.LivingEntity e,Tier tier){
         for(ArmorType type:HUMANOID)if(!e.getItemBySlot(type.getSlot()).is(armor(tier,type)))return false;
         return true;
+    }
+
+    /** Armor sets have disjoint chest items; identify one candidate then validate every piece. */
+    public static @org.jspecify.annotations.Nullable Tier fullTier(net.minecraft.world.entity.LivingEntity e){
+        ItemStack chest=e.getItemBySlot(EquipmentSlot.CHEST);
+        for(Tier tier:TIERS)if(chest.is(armor(tier,ArmorType.CHESTPLATE)))
+            return fullSet(e,tier)?tier:null;
+        return null;
     }
 
     private static boolean cooldownGear(ItemStack stack){

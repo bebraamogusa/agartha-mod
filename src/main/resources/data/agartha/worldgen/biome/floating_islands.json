@@ -31,7 +31,9 @@
       "agartha:island_observatory",
       "agartha:frontier_trail"
     ],
-    []
+    [
+      "agartha:frontier_decor"
+    ]
   ],
   "has_precipitation": true,
   "spawn_costs": {},

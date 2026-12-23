@@ -295,9 +295,8 @@ public final class Resident extends PathfinderMob implements Merchant {
     }
 
     private void showDutyWork(ServerLevel server) {
-        if (!workShift(server) || !atDutyTarget(workPosition) || isPanicking()
-                || getTarget()!=null || (tickCount+getId())%160!=0
-                || !safeDutyTarget(server,workPosition)) return;
+        if ((tickCount+getId())%160!=0 || !workShift(server) || !atDutyTarget(workPosition)
+                || isPanicking() || getTarget()!=null || !safeDutyTarget(server,workPosition)) return;
         // A brief, role-specific visible activity; no block edits or global resource grants.
         var particles=switch(roleId()) {
             case "smith" -> ParticleTypes.CRIT;
@@ -347,21 +346,33 @@ public final class Resident extends PathfinderMob implements Merchant {
         }
         // Alternating circuits at the twin houses, even without a visitor.
         BlockPos home=getHomePosition();
-        if ((home.getZ()==118 || home.getZ()==146) && tickCount%80==0 && !isPanicking()) {
+        if ((home.getZ()==118 || home.getZ()==146) && legacyCircuitTick(80) && !isPanicking()) {
             int phase=(int)((server.getGameTime()/600+Math.abs(home.getX())/16)%4);
             int lane=home.getZ()==118 ? 128 : 136;
             int targetZ=switch(phase) {case 1 -> lane; case 2 -> 132; default -> home.getZ();};
-            getNavigation().moveTo(home.getX()+.5,89,targetZ+.5,.8);
+            legacyMoveTo(home.getX(),targetZ,.8);
         }
-        if (home.getZ()==49 && Math.abs(home.getX())<=2 && tickCount%100==0 && !isPanicking()) {
+        if (home.getZ()==49 && Math.abs(home.getX())<=2 && legacyCircuitTick(100) && !isPanicking()) {
             int stage=(int)(server.getGameTime()/200%6);
             int z=49-14*Math.min(stage,6-stage);
-            getNavigation().moveTo(home.getX()+.5,89,z+.5,.8);
+            legacyMoveTo(home.getX(),z,.8);
         }
-        if (home.getZ()==32 && Math.abs(home.getX())==13 && tickCount%220==0 && !isPanicking()) {
-            double x=tickCount%440==0 ? home.getX() : Math.signum(home.getX())*6;
-            getNavigation().moveTo(x+.5,89,30.5,.85);
+        if (home.getZ()==32 && Math.abs(home.getX())==13 && legacyCircuitTick(220) && !isPanicking()) {
+            int x=legacyCircuitTick(440) ? home.getX() : Integer.signum(home.getX())*6;
+            legacyMoveTo(x,30,.85);
         }
+    }
+
+    // Preserve clock routes and frequencies, but do not synchronize every household's
+    // path request on the same entity-age tick. The UUID phase survives save/reload.
+    private boolean legacyCircuitTick(int period) {
+        return Math.floorMod((long)tickCount+getUUID().hashCode(),period)==0;
+    }
+
+    private void legacyMoveTo(int x,int z,double speed) {
+        // A completed route to the exact current block need not restart a path search.
+        if (getNavigation().isDone() && getBlockX()==x && getBlockY()==89 && getBlockZ()==z) return;
+        getNavigation().moveTo(x+.5,89,z+.5,speed);
     }
 
     private boolean service(ServerPlayer player, boolean guide, boolean healer) {
