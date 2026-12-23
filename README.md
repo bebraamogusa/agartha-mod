@@ -1,5 +1,7 @@
 # Agartha
 
+[![Build](https://github.com/bebraamogusa/agartha-mod/actions/workflows/build.yml/badge.svg)](https://github.com/bebraamogusa/agartha-mod/actions/workflows/build.yml)
+
 An atmospheric exploration and adventure mod for Minecraft Java Edition. Journey into a fictional hidden civilization beneath the world: follow an illuminated ice causeway to a monumental citadel, meet its inhabitants, restore forgotten machinery and uncover the mystery of its inner sun.
 
 **Current version: 0.13.0 · Minecraft 26.1.2 · NeoForge 26.1.2.109 · MIT**
@@ -43,7 +45,7 @@ Install a Java 25 JDK and use the included Gradle 9.2.1 wrapper. From the reposi
 
 On Linux/macOS, substitute `./gradlew` for `.\gradlew.bat`. The output is `build/libs/agartha-0.13.0.jar` for this checkout.
 
-For local development, `runClient` and `runServer` are available through the wrapper; use a disposable profile/world, not your personal saves. The project declares a GameTestServer run configuration. The full historical regression suite was run using additional isolated QA fixtures; a clean source checkout and a successful compilation are **not** by themselves proof that all 50 checks have run. Verification is manual; no GitHub Actions workflow is published.
+For local development, `runClient` and `runServer` are available through the wrapper; use a disposable profile/world, not your personal saves. The project declares a GameTestServer run configuration. The full historical regression suite was run using additional isolated QA fixtures; a clean source checkout and a successful compilation are **not** by themselves proof that all 50 checks have run. GitHub Actions runs a build-only check on main and pull requests; gameplay verification and release approval remain manual.
 
 - [Changelog](CHANGELOG.md)
 - [Contributing and release policy](CONTRIBUTING.md)

@@ -28,7 +28,7 @@ Git commits and successful builds are not automatically releases. The public rel
 5. Prepare a changelog, exact filename, byte count and SHA-256, commands/results and known limitations. Review the staged publication allowlist; do not stage the entire working directory blindly and do not upload logs, caches, personal profiles or save folders.
 6. Only after the required verification passes and the maintainer approves, tag the exact matching source commit (e.g. `v0.13.0`) and attach the already-verified JAR to its GitHub Release. Never move a published tag, replace its JAR silently, or create an older tag that points at newer source. A correction gets a new patch version and its own verification.
 
-Run a standard build from the repository root using the included wrapper. Historical regression-suite runs used dedicated isolated fixtures; publish or document a portable fixture before claiming a new contributor can reproduce the complete suite from a clean checkout. GitHub Actions is not used for this repository; the maintainer runs the documented checks manually.
+Run a standard build from the repository root using the included wrapper. Historical regression-suite runs used dedicated isolated fixtures; publish or document a portable fixture before claiming a new contributor can reproduce the complete suite from a clean checkout. GitHub Actions verifies compilation/build only. The maintainer runs isolated gameplay checks manually and publishes releases only after the verification gate. The workflow never publishes a release.
 
 ## Public repository hygiene
 

@@ -140,6 +140,3 @@ Desktop.ini
 **/brand_references/
 **/reference_photos/
 *.bbmodel
-
-# CI runs are intentionally local; public releases require manual verification.
-/.github/workflows/
