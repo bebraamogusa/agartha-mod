@@ -1,5 +1,7 @@
 package com.agartha.worldgen;
 
+import com.agartha.registry.DecorBlocks;
+import com.agartha.registry.AgarthaBlocks;
 import com.agartha.teleport.AgarthaTeleport;
 import com.agartha.transition.AgarthaTransition;
 import net.minecraft.core.BlockPos;
@@ -91,7 +93,9 @@ public final class Garden {
             refresh(level,mask);
         }));
     }
-    static void generate(WorldGenLevel level, BoundingBox clip) {
+    static void generate(WorldGenLevel level, BoundingBox clip) { generate(level,clip,false); }
+
+    static void generate(WorldGenLevel level, BoundingBox clip, boolean cultural) {
         if (clip.isInside(LANDING)) {
             build(level, LANDING, Blocks.LODESTONE);
             build(level, LANDING.below(), FRAME);
@@ -105,7 +109,8 @@ public final class Garden {
                 if (x != 5 && x != 13 && z != 96 && z != 101) continue;
                 for (int h = 89; h <= 91; h++) {
                     if (x == 5 && z == 101) continue; // existing lit corner column
-                    build(level, new BlockPos(x,h,z), h == 90 ? Blocks.LIGHT_BLUE_STAINED_GLASS : Blocks.DEEPSLATE_TILES);
+                    build(level, new BlockPos(x,h,z), h == 90 ? (cultural?AgarthaBlocks.POLAR_GLASS.get():Blocks.LIGHT_BLUE_STAINED_GLASS) :
+                        (cultural?DecorBlocks.DEEP_BRICKS.full().get():Blocks.DEEPSLATE_TILES));
                 }
             }
         }
@@ -119,7 +124,7 @@ public final class Garden {
         }
         level.setBlock(new BlockPos(9,89,97), Blocks.WATER_CAULDRON.defaultBlockState().setValue(BlockStateProperties.LEVEL_CAULDRON,3),2);
         build(level, new BlockPos(8,89,97), Blocks.POTTED_OAK_SAPLING);
-        build(level, new BlockPos(10,89,97), Blocks.OCHRE_FROGLIGHT);
+        build(level, new BlockPos(10,89,97), cultural?DecorBlocks.SOLAR_LIGHT.get():Blocks.OCHRE_FROGLIGHT);
         build(level, new BlockPos(10,89,99), Blocks.LIGHT_GRAY_CARPET);
         build(level, new BlockPos(9,89,100), Blocks.GRAY_CARPET);
         build(level, new BlockPos(12,89,97), Blocks.BROWN_CARPET);

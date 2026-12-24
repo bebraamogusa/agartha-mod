@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:frosted_marble_tiles",
+    "agartha:frosted_marble_tiles",
+    "agartha:frosted_marble_tiles",
+    "agartha:frosted_marble_tiles",
+    "agartha:aurorite_shard"
+  ],
+  "result": {
+    "id": "agartha:glacial_light",
+    "count": 4
+  }
+}

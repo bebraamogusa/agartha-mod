@@ -64,6 +64,10 @@
     "agartha:sun_cage_lantern",
     "agartha:moon_mosaic",
     "agartha:aurora_mosaic",
-    "agartha:aurora_cage_lantern"
+    "agartha:aurora_cage_lantern",
+    "agartha:solar_light",
+    "agartha:glacial_light",
+    "agartha:lunar_light",
+    "agartha:lunar_basalt"
   ]
 }

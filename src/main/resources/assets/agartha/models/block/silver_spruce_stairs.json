@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "agartha:block/silver_spruce_planks",
+    "side": "agartha:block/silver_spruce_planks",
+    "top": "agartha:block/silver_spruce_planks"
+  }
+}

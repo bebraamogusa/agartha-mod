@@ -1,5 +1,8 @@
 package com.agartha.worldgen;
 
+import com.agartha.registry.FrontierBlocks;
+import com.agartha.registry.DecorBlocks;
+import com.agartha.registry.AgarthaBlocks;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,13 +18,13 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public final class AgarthaRuinsFeature extends Feature<NoneFeatureConfiguration> {
-    private static final BlockState QUARTZ = Blocks.QUARTZ_BLOCK.defaultBlockState();
-    private static final BlockState BRICKS = Blocks.QUARTZ_BRICKS.defaultBlockState();
-    private static final BlockState GOLD = Blocks.GOLD_BLOCK.defaultBlockState();
-    private static final BlockState ICE = Blocks.BLUE_ICE.defaultBlockState();
-    private static final BlockState PACKED = Blocks.PACKED_ICE.defaultBlockState();
-    private static final BlockState GLASS = Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState();
-    private static final BlockState LANTERN = Blocks.SEA_LANTERN.defaultBlockState();
+    private static BlockState quartz(){return AgarthaBlocks.MARBLE.get().defaultBlockState();}
+    private static BlockState bricks(){return AgarthaBlocks.BRICKS.get().defaultBlockState();}
+    private static BlockState gold(){return AgarthaBlocks.GILDED_MARBLE.get().defaultBlockState();}
+    private static BlockState ice(){return DecorBlocks.FROSTED_MARBLE.full().get().defaultBlockState();}
+    private static BlockState packed(){return FrontierBlocks.ETERNAL_ICE.get().defaultBlockState();}
+    private static BlockState glass(){return AgarthaBlocks.POLAR_GLASS.get().defaultBlockState();}
+    private static BlockState lantern(){return DecorBlocks.GLACIAL_LIGHT.get().defaultBlockState();}
     private static final BlockState SNOWBLOCK = Blocks.SNOW_BLOCK.defaultBlockState();
 
     public AgarthaRuinsFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -83,20 +86,20 @@ public final class AgarthaRuinsFeature extends Feature<NoneFeatureConfiguration>
                         if (ox * ox + oz * oz <= rad * rad) {
                             if (y==1) {
                                 // Anchor each actual footprint column, including the downhill fringe.
-                                setFloor(level,x+dx+ox,ground,z+dz+oz,PACKED);
+                                setFloor(level,x+dx+ox,ground,z+dz+oz,packed());
                             }
-                            BlockState state = (ox + oz + y) % 4 == 0 ? ICE : PACKED;
+                            BlockState state = (ox + oz + y) % 4 == 0 ? ice() : packed();
                             set(level, x + dx + ox, ground + y, z + dz + oz, state);
                         }
                     }
                 }
             }
         }
-        set(level, x + tallestDx, ground + tallest + 1, z + tallestDz, LANTERN);
-        set(level, x + tallestDx + 1, ground + tallest, z + tallestDz, GLASS);
-        set(level, x + tallestDx - 1, ground + tallest, z + tallestDz, GLASS);
-        set(level, x + tallestDx, ground + tallest, z + tallestDz + 1, GLASS);
-        set(level, x + tallestDx, ground + tallest, z + tallestDz - 1, GLASS);
+        set(level, x + tallestDx, ground + tallest + 1, z + tallestDz, lantern());
+        set(level, x + tallestDx + 1, ground + tallest, z + tallestDz, glass());
+        set(level, x + tallestDx - 1, ground + tallest, z + tallestDz, glass());
+        set(level, x + tallestDx, ground + tallest, z + tallestDz + 1, glass());
+        set(level, x + tallestDx, ground + tallest, z + tallestDz - 1, glass());
     }
 
     private void gate(WorldGenLevel level, RandomSource random, int x, int ground, int z) {
@@ -117,11 +120,11 @@ public final class AgarthaRuinsFeature extends Feature<NoneFeatureConfiguration>
                 continue;
             }
             for (int s = -1; s <= 1; s++) {
-                set(level, pillarX(x, s, o, alongX), ground + height + 1, pillarZ(z, s, o, alongX), o == 0 ? GOLD : BRICKS);
+                set(level, pillarX(x, s, o, alongX), ground + height + 1, pillarZ(z, s, o, alongX), o == 0 ? gold() : bricks());
             }
         }
         if (!broken) {
-            set(level, x, ground + height + 2, z, LANTERN);
+            set(level, x, ground + height + 2, z, lantern());
         }
     }
 
@@ -134,7 +137,7 @@ public final class AgarthaRuinsFeature extends Feature<NoneFeatureConfiguration>
     }
 
     private void setPillar(WorldGenLevel level, int x, int ground, int z, int s, int o, int y, boolean alongX) {
-        BlockState state = y == 1 ? GOLD : BRICKS;
+        BlockState state = y == 1 ? gold() : bricks();
         set(level, pillarX(x, s, o, alongX), ground + y, pillarZ(z, s, o, alongX), state);
     }
 
@@ -143,14 +146,14 @@ public final class AgarthaRuinsFeature extends Feature<NoneFeatureConfiguration>
         for (int ox = -3; ox <= 3; ox += 6) {
             for (int oz = -3; oz <= 3; oz += 6) {
                 for (int y = 1; y <= 5; y++) {
-                    set(level, x + ox, ground + y, z + oz, QUARTZ);
+                    set(level, x + ox, ground + y, z + oz, quartz());
                 }
-                set(level, x + ox, ground + 6, z + oz, GOLD);
-                set(level, x + ox, ground + 7, z + oz, LANTERN);
+                set(level, x + ox, ground + 6, z + oz, gold());
+                set(level, x + ox, ground + 7, z + oz, lantern());
             }
         }
-        set(level, x, ground + 1, z, QUARTZ);
-        set(level, x, ground + 2, z, GOLD);
+        set(level, x, ground + 1, z, quartz());
+        set(level, x, ground + 2, z, gold());
         Direction facing = Direction.from2DDataValue(random.nextInt(4));
         BlockPos chestPos = new BlockPos(x, ground + 3, z);
         if (chestPos.getY() >= level.getMinY() && chestPos.getY() < level.getMinY() + level.getHeight()) {
@@ -170,7 +173,7 @@ public final class AgarthaRuinsFeature extends Feature<NoneFeatureConfiguration>
         for (int ox = -radius; ox <= radius; ox++) {
             for (int oz = -radius; oz <= radius; oz++) {
                 if (ox * ox + oz * oz <= radius * radius + 2) {
-                    setFloor(level, x + ox, ground, z + oz, BRICKS);
+                    setFloor(level, x + ox, ground, z + oz, bricks());
                 }
             }
         }
@@ -196,7 +199,7 @@ public final class AgarthaRuinsFeature extends Feature<NoneFeatureConfiguration>
             level.setBlock(pos, state, 2);
             for (BlockPos below = pos.below(); below.getY() >= level.getMinY(); below = below.below()) {
                 if (!level.isEmptyBlock(below) && !level.getBlockState(below).is(Blocks.SNOW)) break;
-                level.setBlock(below, PACKED, 2);
+                level.setBlock(below, packed(), 2);
             }
         }
     }

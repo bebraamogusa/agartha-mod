@@ -8,6 +8,8 @@ An atmospheric exploration and adventure mod for Minecraft Java Edition. Journey
 
 [**Download RC2 JAR (pre-release)**](../../releases/download/v1.0.0-rc.2/agartha-1.0.0-rc.2.jar) · [All releases](../../releases)
 
+> **Development branch: 1.0.0-rc.3-dev.4 (source-only, untested, not released).** Includes natural outer-frontier terrain, wildlife, marked survey caches, expedition journal and Echo stations, more contextual quest/market guidance, and updated item/weapon presentation. Do not mix the development build with RC2 or ports. [Development notes](docs/RELEASE-1.0.0-rc.3-dev.md).
+
 ## What is inside
 
 - Three connected dimensions: Agartha, Lower Agartha and the Solar Core.

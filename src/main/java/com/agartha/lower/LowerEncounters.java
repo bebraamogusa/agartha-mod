@@ -52,7 +52,7 @@ public final class LowerEncounters {
             var old=level.getEntity(IDS[i]);
             if(old instanceof LowerMonster m&&m.encounterSlot()==i){ledger.mark(i);continue;}
             if(old!=null){ledger.delayRetry(i,now);continue;}
-            if(!LowerDungeon.planned(at.getX(),at.getY()-1,at.getZ()).equals(level.getBlockState(at.below()))||
+            if(!LowerDungeon.matchesEncounterFloor(at,level.getBlockState(at.below()))||
                 !Block.isFaceFull(level.getBlockState(at.below()).getCollisionShape(level,at.below()),Direction.UP)){
                 ledger.delayRetry(i,now);continue;
             }

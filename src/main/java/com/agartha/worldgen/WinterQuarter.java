@@ -63,8 +63,9 @@ final class WinterQuarter {
         // Frozen reflecting pools flanking the processional avenue.
         double lake = Math.pow((a-24)/14.0,2)+Math.pow((z+15)/17.0,2);
         if (lake <= 1) {
-            c.set(Y-1,(x+z)%11==0 ? Citadel.LANTERN : Citadel.BLUE);
-            c.set(Y, lake>.86 ? SNOW : Citadel.PACKED);
+            if((x+z)%11==0)c.set(Y-1,Citadel.LANTERN);
+            else c.setNatural(Y-1,Citadel.BLUE);
+            c.setNatural(Y, lake>.86 ? SNOW : Citadel.PACKED);
             return;
         }
         double wave = Math.sin(x*.17+z*.09)+Math.cos(z*.13-x*.07)+Math.sin((x-z)*.054);
@@ -75,7 +76,7 @@ final class WinterQuarter {
             height += rim*(9+wave*3);
         }
         int h = Math.max(0,(int)Math.floor(height));
-        for (int i=0;i<=h;i++) c.set(Y+i,i<h-1 ? Citadel.PACKED : SNOW);
+        for (int i=0;i<=h;i++) c.setNatural(Y+i,i<h-1 ? Citadel.PACKED : SNOW);
         if (wave>.15) c.set(Y+h+1,Blocks.SNOW.defaultBlockState());
     }
 

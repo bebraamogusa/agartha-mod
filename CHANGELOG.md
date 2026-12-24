@@ -2,6 +2,44 @@
 
 Changes are listed newest first. Historical entries describe verified development artifacts, not necessarily public Git tags or releases. The initial public source snapshot matches 0.13.0.
 
+## 1.0.0-rc.3-dev.4 — art and architecture source checkpoint (untested)
+
+- Added solar, glacial and lunar light blocks, lunar basalt variants and silver spruce building blocks (planks, stairs, slab), with original textures, models, loot, crafting, tags and localization.
+- New city starts receive serialized architectural palette 2, using Agartha-specific masonry, trim, windows, lighting and timber. Newly generated solar arenas, lower structures and constructed wilderness fragments use matching native materials. Preserve old piece palettes, interaction markers and existing generated chunks; no retrogen.
+- Refined the polar spear's leaf-shaped head with two cutout sprite cards and kept native held/projectile poses. All art is original; see [art pipeline](docs/ART-PIPELINE.md).
+- This source checkpoint was not built or tested. No release artifact is claimed.
+
+## 1.0.0-rc.3-dev.3 — development visual revision
+
+- Following visual feedback, redesigned Dawn Blade, Twilight Dagger and Polar Spear with more distinct silhouettes and original cohesive pixel-art material palettes; kept vanilla-native pose mechanics. Refined solar disk visibility while retaining native grip.
+- Replaced tiny transverse boss edge particles with elongated, contrasted, direction-aligned ground marks and distinct safe lane symbols; increased critical cue visibility in all effect modes. Same server hit geometry and duration.
+
+## 1.0.0-rc.3-dev.2 — development telegraph correction
+
+- Warning and safe-lane particles now expire with each server attack stage, preventing previous geometry from overlapping the next pulse. Clarified Skald's vulnerable head and recovery hint.
+
+## 1.0.0-rc.3-dev.1 — development candidate, not released
+
+- Following player feedback, reorganized the 13-chapter journey around coherent local objectives, an investigation of the service records, the lower forge calibration and a discoverable service relay. Old advancement IDs and long routes remain valid. Journal now shows purpose, action, readable markers and true field height.
+- Replaced three identical square boss rooms with an illuminated solar observatory, frozen cathedral and star vault; improved lower dungeon architecture. Existing already-generated rooms retain original blocks; no backward retrogen.
+- Bosses now have distinct multi-stage attacks, custom geometry-based warnings and actual hit footprints, recovery windows and improved phase behavior. Original visual models rebuilt with custom particle textures/pipeline; essential clues remain visible in low-effect modes. Balance subject to playtest.
+- Equipment uses native vanilla display and use transforms with custom art, including trident/shield special renderer and bow draw thresholds; improved armor atlas edges and all relic poses. Dawn retains the standard handheld model.
+- Corrected the baked horizontal sky panorama splice and faded Starfall trail boundaries. No new texture sampling overhead.
+- Public GitHub version remains 1.0.0-rc.2 pending actual final acceptance. The intermediate development branch labels were not published releases.
+
+## 1.1.0-dev.4 — development visual correction
+
+- Dawn Blade now uses the standard Minecraft handheld sword model in all display contexts, with its original custom pixel art; removes the custom held rotations. Item ID, stats, recipes and combat visuals unchanged. No public release.
+
+## 1.1.0-dev.3 — development, not released
+
+- Preserved the authored city, legacy quest markers and existing saves; added coherent seeded wilderness climates, cave volume, irregular floating islands with tapered edges, and natural scenery beyond the main routes. Existing generated chunks are not regenerated and may show seams next to newly generated terrain.
+- Added five distinct marked survey caches, per-player Field Notes, and Echo stations with authored architecture, clue sequences, persistent receipts and one-time rewards. Added sparse, seed-selected native fauna in new eligible chunks (including a water-only Glassfin branch).
+- Added 13 cosmetic combat action cues and optional 3D armor details. Improved held spear, sword and shield pose geometry, three inventory sprites and the public fictional can shoulder/lid/base; no branded packaging in public assets. Starfall animation is continuous across the phase wrap.
+- Fixed access to resident trade menus while holding supplies and clarified quest requirements, forge materials, and solar challenge refusal reasons. Existing prices, rewards, combat statistics and progression IDs unchanged.
+- Measured terrain density calculation improvements without changing protected legacy samples and optimized island edge geometry; no whole-game FPS assertion.
+- Loader development ports are separate artifacts and subject to their own runtime and client checks. This snapshot is not the GitHub stable release. See [development notes](docs/RELEASE-1.1-development.md).
+
 ## 1.0.0-rc.2 - Generation and atmosphere
 
 - Reduced redundant height/density work in the frontier noise graph; the faster per-column path is enabled only for a proven Y-invariant supported graph. Unknown or replaced graphs retain the conservative path.

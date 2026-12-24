@@ -167,7 +167,7 @@ public final class ResidentEconomy {
     public static void showReputation(ServerPlayer player) {
         int tier = reputation(player);
         player.sendSystemMessage(Component.translatable("economy.agartha.reputation", rank(tier), tier)
-            .append(" | ").append(Component.translatable("economy.agartha.next." + tier)), true);
+            .append(" | ").append(Component.translatable("economy.agartha.next." + tier)), false);
     }
 
     public static void showLocked(ServerPlayer player, String role) {

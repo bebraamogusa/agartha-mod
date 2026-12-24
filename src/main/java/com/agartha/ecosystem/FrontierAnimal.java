@@ -49,14 +49,23 @@ public abstract class FrontierAnimal extends FaunaMob {
     }
 
     /** Called before a natural occupant is added, so even an immediate save records its real home. */
-    final void establishRoost(BlockPos at){
+    private void initializeRoost(BlockPos at){
         if(origin==null){origin=at.immutable();setHomeTo(origin,8);}
         if(!phaseReady){
             phase=Math.floorMod(getUUID().getLeastSignificantBits(),100000L)*(TAU/100000.0);
             phaseReady=true;
         }
+    }
+    final void establishRoost(BlockPos at){
+        initializeRoost(at);
         if(!(this instanceof WinterHare)&&level() instanceof ServerLevel l)
             setNoGravity(!(this instanceof Glassfin)||fullyInHabitatWater(l));
+    }
+    // Generation already preflighted the destination using its own ProtoChunk;
+    // do not inspect ServerLevel chunks from the worldgen thread.
+    final void establishGeneratedRoost(BlockPos at){
+        initializeRoost(at);
+        if(!(this instanceof WinterHare))setNoGravity(true);
     }
     public final BlockPos roost(){return origin;}
     public final double habitatPhase(){return phase;}

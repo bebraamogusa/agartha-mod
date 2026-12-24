@@ -39,6 +39,15 @@ public record QuestState(int bits,boolean open) implements CustomPacketPayload {
     private static final int[] FIRST={0,1,3,4,8,11};
     public static final int COMPLETE=(1<<11)-1;
     public int next(){return Integer.numberOfTrailingZeros(~bits);}
+    /** Within the current chapter select a reachable next task; the beacon still requires both towers. */
+    public static int localStep(int bits,BlockPos from){
+        int n=Math.min(11,Integer.numberOfTrailingZeros(~bits));
+        int end=n>=1&&n<=2?3:n>=4&&n<=7?8:n>=8&&n<=9?10:n+1;
+        if(n==11||end==n+1)return n;
+        int best=n;
+        for(int i=n+1;i<end;i++)if((bits&(1<<i))==0&&TARGETS[i].distSqr(from)<TARGETS[best].distSqr(from))best=i;
+        return best;
+    }
     static int progress(ServerPlayer p) {
         int bits=0;
         var advancements=p.level().getServer().getAdvancements();var book=p.getAdvancements();

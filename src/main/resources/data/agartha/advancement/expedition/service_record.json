@@ -1,0 +1,28 @@
+{
+  "criteria": {
+    "welcome": {
+      "trigger": "minecraft:impossible"
+    },
+    "heard": {
+      "trigger": "minecraft:impossible"
+    },
+    "collar": {
+      "trigger": "minecraft:impossible"
+    },
+    "lens": {
+      "trigger": "minecraft:impossible"
+    },
+    "collar_ii": {
+      "trigger": "minecraft:impossible"
+    },
+    "collar_iii": {
+      "trigger": "minecraft:impossible"
+    },
+    "lens_ii": {
+      "trigger": "minecraft:impossible"
+    },
+    "lens_iii": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

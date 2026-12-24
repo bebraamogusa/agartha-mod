@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "#panel"},
+  "elements": [
+    {"from": [0.5, 1, 0.5], "to": [15.5, 15.5, 15.5], "faces": {"up": {"texture": "#panel", "uv": [0, 0, 16, 16]}, "north": {"texture": "#panel", "uv": [0, 0, 16, 16]}, "south": {"texture": "#panel", "uv": [0, 0, 16, 16]}, "west": {"texture": "#panel", "uv": [0, 0, 16, 16]}, "east": {"texture": "#panel", "uv": [0, 0, 16, 16]}}},
+    {"from": [0, 0, 0], "to": [16, 1, 1], "faces": {"north": {"texture": "#rim", "cullface": "north"}, "south": {"texture": "#rim"}, "west": {"texture": "#rim", "cullface": "west"}, "east": {"texture": "#rim", "cullface": "east"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim", "cullface": "down"}}},
+    {"from": [0, 0, 15], "to": [16, 1, 16], "faces": {"north": {"texture": "#rim"}, "south": {"texture": "#rim", "cullface": "south"}, "west": {"texture": "#rim", "cullface": "west"}, "east": {"texture": "#rim", "cullface": "east"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim", "cullface": "down"}}},
+    {"from": [0, 0, 1], "to": [1, 1, 15], "faces": {"west": {"texture": "#rim", "cullface": "west"}, "east": {"texture": "#rim"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim", "cullface": "down"}}},
+    {"from": [15, 0, 1], "to": [16, 1, 15], "faces": {"west": {"texture": "#rim"}, "east": {"texture": "#rim", "cullface": "east"}, "up": {"texture": "#rim"}, "down": {"texture": "#rim", "cullface": "down"}}},
+    {"from": [0, 15, 0], "to": [16, 16, 1], "faces": {"north": {"texture": "#rim", "cullface": "north"}, "south": {"texture": "#rim"}, "west": {"texture": "#rim", "cullface": "west"}, "east": {"texture": "#rim", "cullface": "east"}, "up": {"texture": "#rim", "cullface": "up"}, "down": {"texture": "#rim"}}},
+    {"from": [0, 15, 15], "to": [16, 16, 16], "faces": {"north": {"texture": "#rim"}, "south": {"texture": "#rim", "cullface": "south"}, "west": {"texture": "#rim", "cullface": "west"}, "east": {"texture": "#rim", "cullface": "east"}, "up": {"texture": "#rim", "cullface": "up"}, "down": {"texture": "#rim"}}},
+    {"from": [0, 15, 1], "to": [1, 16, 15], "faces": {"west": {"texture": "#rim", "cullface": "west"}, "east": {"texture": "#rim"}, "up": {"texture": "#rim", "cullface": "up"}, "down": {"texture": "#rim"}}},
+    {"from": [15, 15, 1], "to": [16, 16, 15], "faces": {"west": {"texture": "#rim"}, "east": {"texture": "#rim", "cullface": "east"}, "up": {"texture": "#rim", "cullface": "up"}, "down": {"texture": "#rim"}}},
+    {"from": [0, 1, 0], "to": [1, 15, 1], "faces": {"north": {"texture": "#rim", "cullface": "north"}, "south": {"texture": "#rim"}, "west": {"texture": "#rim", "cullface": "west"}, "east": {"texture": "#rim"}}},
+    {"from": [0, 1, 15], "to": [1, 15, 16], "faces": {"north": {"texture": "#rim"}, "south": {"texture": "#rim", "cullface": "south"}, "west": {"texture": "#rim", "cullface": "west"}, "east": {"texture": "#rim"}}},
+    {"from": [15, 1, 0], "to": [16, 15, 1], "faces": {"north": {"texture": "#rim", "cullface": "north"}, "south": {"texture": "#rim"}, "west": {"texture": "#rim"}, "east": {"texture": "#rim", "cullface": "east"}}},
+    {"from": [15, 1, 15], "to": [16, 15, 16], "faces": {"north": {"texture": "#rim"}, "south": {"texture": "#rim", "cullface": "south"}, "west": {"texture": "#rim"}, "east": {"texture": "#rim", "cullface": "east"}}},
+    {"from": [1, 0, 1], "to": [15, 1, 15], "faces": {"down": {"texture": "#rim", "cullface": "down"}}}
+  ]
+}

@@ -1,5 +1,11 @@
 {
   "type": "agartha:frontier_density",
   "height": "agartha:frontier_height",
-  "column_invariant": true
+  "column_invariant": true,
+  "wilderness": true,
+  "climate_a": "agartha:wilderness_climate_a",
+  "climate_b": "agartha:wilderness_climate_b",
+  "island_mass": "agartha:wilderness_island_mass",
+  "island_altitude": "agartha:wilderness_island_altitude",
+  "cave_field": "agartha:wilderness_cave"
 }

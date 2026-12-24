@@ -415,6 +415,20 @@ public final class Resident extends PathfinderMob implements Merchant {
         return false;
     }
 
+    /** Preserve old dialogue/services; holding a known supply opens the matching market.
+     * Ordinary berry use remains the direct honey service. Crouch with berries to
+     * access the actual gardener contract (and merchant honey offer) instead. */
+    public static boolean marketIntent(ItemStack held, String role, boolean crouching) {
+        if (held.is(Items.EMERALD) || held.is(Items.SNOWBALL)
+                || held.is(AgarthaItems.AGARTHAN_COIN.get())) return true;
+        return switch (role) {
+            case "guide" -> held.is(Items.IRON_INGOT) || held.is(Items.LEATHER) || held.is(Items.COPPER_INGOT);
+            case "healer" -> held.is(Items.GOLD_INGOT) || crouching && held.is(Items.SWEET_BERRIES);
+            case "seer" -> held.is(Items.PAPER);
+            default -> false;
+        };
+    }
+
     private void openMarket(ServerPlayer visitor) {
         if (!ResidentEconomy.canTrade(visitor,roleId())) {
             ResidentEconomy.showLocked(visitor,roleId());
@@ -448,8 +462,7 @@ public final class Resident extends PathfinderMob implements Merchant {
                 } else openMarket(visitor);
                 return InteractionResult.SUCCESS;
             }
-            if (player.getMainHandItem().is(Items.EMERALD) || player.getMainHandItem().is(Items.SNOWBALL)
-                    || player.getMainHandItem().is(AgarthaItems.AGARTHAN_COIN.get())) {
+            if (marketIntent(visitor.getMainHandItem(), role, visitor.isShiftKeyDown())) {
                 openMarket(visitor);
                 return InteractionResult.SUCCESS;
             }

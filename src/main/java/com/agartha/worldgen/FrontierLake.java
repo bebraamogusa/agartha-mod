@@ -14,11 +14,12 @@ final class FrontierLake {
     private FrontierLake(){}
     static boolean place(FrontierSlice s,RandomSource random){
         boolean changed=false;
+        long seed=s.level.getSeed();
         for(int x=s.minX;x<s.minX+16;x++)for(int z=s.minZ;z<s.minZ+16;z++){
             if((long)x*x+(long)(z+832)*(z+832)>66L*66)continue;
             BlockPos p=new BlockPos(x,71,z);
             if(s.state(p).is(Blocks.WATER)&&s.state(p.above()).isAir()){
-                BlockState ice=Math.floorMod(x*13+z*19,7)<3?FrontierBlocks.ETERNAL_ICE.get().defaultBlockState():
+                BlockState ice=eternalSurface(seed,x,z)?FrontierBlocks.ETERNAL_ICE.get().defaultBlockState():
                     Blocks.PACKED_ICE.defaultBlockState();
                 changed|=s.set(p,ice);
             }
@@ -36,6 +37,29 @@ final class FrontierLake {
             }
         }
         return changed;
+    }
+    /** Coherent, seed-specific ice sheets rather than a block-periodic stripe.
+     * Two rotated, smoothly interpolated octaves; pure global coordinates, no RNG consumption. */
+    static boolean eternalSurface(long seed,int x,int z){
+        double north=(double)z+832.0;
+        double u=x*.8+north*.6,v=-x*.6+north*.8;
+        double ice=.72*sheet(seed,u/12,v/12)+.28*sheet(seed^0xd6e8feb86659fd93L,(u+4.5)/5,(v-8.25)/5);
+        return ice<.448;
+    }
+    private static double sheet(long seed,double x,double z){
+        int ix=(int)Math.floor(x),iz=(int)Math.floor(z);
+        double u=x-ix,v=z-iz;
+        u=u*u*(3-2*u);v=v*v*(3-2*v);
+        double a=sample(seed,ix,iz),b=sample(seed,ix+1,iz);
+        double c=sample(seed,ix,iz+1),d=sample(seed,ix+1,iz+1);
+        double lo=a+(b-a)*u,hi=c+(d-c)*u;
+        return lo+(hi-lo)*v;
+    }
+    private static double sample(long seed,int x,int z){
+        long n=seed^((long)x*0x9e3779b97f4a7c15L)^((long)z*0xc2b2ae3d27d4eb4fL);
+        n=(n^(n>>>30))*0xbf58476d1ce4e5b9L;
+        n=(n^(n>>>27))*0x94d049bb133111ebL;
+        return ((n^(n>>>31))>>>11)*0x1.0p-53;
     }
     private static boolean ice(BlockState b){
         return b.is(FrontierBlocks.ETERNAL_ICE.get())||b.is(Blocks.PACKED_ICE)||b.is(Blocks.BLUE_ICE)||b.is(Blocks.ICE);

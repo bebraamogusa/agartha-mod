@@ -44,8 +44,8 @@ public final class SunEventVisual {
         if(state()!=2||event.getType()!=FogType.ATMOSPHERIC||!(event.getEnvironment() instanceof AtmosphericFogEnvironment))return;
         float b=blend();
         float near=event.getNearPlaneDistance(),far=event.getFarPlaneDistance();
-        float end=Mth.lerp(b,far,Math.min(far,42F));
-        float start=Math.min(end-.25F,Mth.lerp(b,near,Math.min(near,7F)));
+        float end=Mth.lerp(b,far,Math.min(far,92F));
+        float start=Math.min(end-.25F,Mth.lerp(b,near,Math.min(near,18F)));
         event.setNearPlaneDistance(start);event.setFarPlaneDistance(end);
     }
     @SubscribeEvent public static void fogColor(ViewportEvent.ComputeFogColor event){
@@ -53,9 +53,9 @@ public final class SunEventVisual {
         if(event.getCamera().entity() instanceof LivingEntity living && (living.hasEffect(MobEffects.BLINDNESS)||living.hasEffect(MobEffects.DARKNESS)))return;
         float b=blend();
         if(state()==2){
-            event.setRed(Mth.lerp(b*.63F,event.getRed(),.40F));
-            event.setGreen(Mth.lerp(b*.63F,event.getGreen(),.48F));
-            event.setBlue(Mth.lerp(b*.63F,event.getBlue(),.61F));
+            event.setRed(Mth.lerp(b*.40F,event.getRed(),.40F));
+            event.setGreen(Mth.lerp(b*.40F,event.getGreen(),.48F));
+            event.setBlue(Mth.lerp(b*.40F,event.getBlue(),.61F));
         }else if(state()==5){
             event.setRed(event.getRed()*(1F-.45F*b));
             event.setGreen(event.getGreen()*(1F-.43F*b));

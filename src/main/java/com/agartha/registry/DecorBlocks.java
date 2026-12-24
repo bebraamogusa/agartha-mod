@@ -1,6 +1,14 @@
 package com.agartha.registry;
 
 import com.agartha.Agartha;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.neoforged.neoforge.common.extensions.IBlockExtension;
 import java.util.function.Supplier;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
@@ -57,7 +65,71 @@ public final class DecorBlocks {
     public static final DeferredBlock<LanternBlock> SUN_CAGE_LANTERN = lantern("sun_cage_lantern", 15);
     public static final DeferredBlock<LanternBlock> AURORA_CAGE_LANTERN = lantern("aurora_cage_lantern", 13);
 
+    // Full-solidity architectural inlays. A lantern or transparent crystal cannot
+    // replace a floor/roof block without changing collision or light coverage.
+    public static final DeferredBlock<Block> SOLAR_LIGHT =
+        BLOCKS.registerSimpleBlock("solar_light", () -> civicLight(MapColor.COLOR_YELLOW));
+    public static final DeferredBlock<Block> GLACIAL_LIGHT =
+        BLOCKS.registerSimpleBlock("glacial_light", () -> civicLight(MapColor.COLOR_LIGHT_BLUE));
+    public static final DeferredBlock<Block> LUNAR_LIGHT =
+        BLOCKS.registerSimpleBlock("lunar_light", () -> civicLight(MapColor.COLOR_PURPLE));
+    public static final DeferredBlock<Block> LUNAR_BASALT =
+        BLOCKS.registerSimpleBlock("lunar_basalt", () -> AgarthaBlocks.marbleProperties()
+            .mapColor(MapColor.COLOR_BLACK).strength(3F, 6F));
+
+    // Silver spruce is already a native log. Give its architecture a native
+    // wooden family rather than reskinning vanilla spruce in every dimension.
+    public static final DeferredBlock<Block> SILVER_PLANKS =
+        BLOCKS.registerBlock("silver_spruce_planks", SilverPlanks::new, DecorBlocks::wood);
+    public static final DeferredBlock<StairBlock> SILVER_STAIRS =
+        BLOCKS.registerBlock("silver_spruce_stairs",
+            p -> new SilverStairs(SILVER_PLANKS.get().defaultBlockState(), p), DecorBlocks::wood);
+    public static final DeferredBlock<SlabBlock> SILVER_SLAB =
+        BLOCKS.registerBlock("silver_spruce_slab", SilverSlab::new, DecorBlocks::wood);
+
     private DecorBlocks() {}
+
+    private static BlockBehaviour.Properties civicLight(MapColor color) {
+        return AgarthaBlocks.marbleProperties().mapColor(color).strength(2F, 6F)
+            .lightLevel(s -> 15);
+    }
+    private static BlockBehaviour.Properties wood() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY)
+            .instrument(NoteBlockInstrument.BASS).strength(2F, 3F).sound(SoundType.WOOD)
+            .ignitedByLava();
+    }
+    // Vanilla fuel is supplied by the normal planks / wooden shape item tags.
+    // NeoForge's actual fire extension uses these values; vanilla dry spruce is
+    // 20 burnt/5 spread, while waterlogged stairs and slabs return zero.
+    private interface SilverWoodFire extends IBlockExtension {
+        private static boolean wet(BlockState s) {
+            return s.hasProperty(BlockStateProperties.WATERLOGGED)
+                && s.getValue(BlockStateProperties.WATERLOGGED);
+        }
+        @Override default int getFlammability(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
+            return wet(state) ? 0 : 20;
+        }
+        @Override default int getFireSpreadSpeed(BlockState state, BlockGetter level, BlockPos pos, Direction face) {
+            return wet(state) ? 0 : 5;
+        }
+    }
+    public static final class SilverPlanks extends Block implements SilverWoodFire {
+        public static final MapCodec<SilverPlanks> CODEC = simpleCodec(SilverPlanks::new);
+        public SilverPlanks(BlockBehaviour.Properties p) { super(p); }
+        @Override protected MapCodec<? extends Block> codec() { return CODEC; }
+    }
+    public static final class SilverStairs extends StairBlock implements SilverWoodFire {
+        public static final MapCodec<SilverStairs> CODEC = RecordCodecBuilder.mapCodec(i ->
+            i.group(BlockState.CODEC.fieldOf("base_state").forGetter(b -> b.baseState), propertiesCodec())
+                .apply(i, SilverStairs::new));
+        public SilverStairs(BlockState base, BlockBehaviour.Properties p) { super(base, p); }
+        @Override public MapCodec<? extends StairBlock> codec() { return CODEC; }
+    }
+    public static final class SilverSlab extends SlabBlock implements SilverWoodFire {
+        public static final MapCodec<SilverSlab> CODEC = simpleCodec(SilverSlab::new);
+        public SilverSlab(BlockBehaviour.Properties p) { super(p); }
+        @Override public MapCodec<? extends SlabBlock> codec() { return CODEC; }
+    }
 
     private static Family family(String stem, Supplier<BlockBehaviour.Properties> properties) {
         var full = BLOCKS.registerSimpleBlock(stem + "s", properties);

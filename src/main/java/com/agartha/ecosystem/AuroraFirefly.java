@@ -1,5 +1,6 @@
 package com.agartha.ecosystem;
 
+import com.agartha.registry.DecorBlocks;
 import com.agartha.registry.AgarthaBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,7 +30,9 @@ public final class AuroraFirefly extends FaunaMob {
     }
     private static boolean energy(BlockState state) {
         return state.is(AgarthaBlocks.AURORITE.get()) || state.is(AgarthaBlocks.LANTERN.get())
-            || state.is(Blocks.OCHRE_FROGLIGHT) || state.is(Blocks.SEA_LANTERN) || state.is(Blocks.LANTERN);
+            || state.is(Blocks.OCHRE_FROGLIGHT) || state.is(Blocks.SEA_LANTERN) || state.is(Blocks.LANTERN)
+            || state.is(DecorBlocks.SOLAR_LIGHT.get())||state.is(DecorBlocks.GLACIAL_LIGHT.get())||state.is(DecorBlocks.LUNAR_LIGHT.get())
+            || state.is(DecorBlocks.SUN_CAGE_LANTERN.get())||state.is(DecorBlocks.AURORA_CAGE_LANTERN.get());
     }
     boolean seedLight(ServerLevel level,BlockPos source) {
         if(!energy(level,source)) return false;

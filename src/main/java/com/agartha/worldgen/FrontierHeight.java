@@ -1,12 +1,27 @@
 package com.agartha.worldgen;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.world.level.levelgen.DensityFunctions;
 
 /** Additive frontier profile; the existing CityTerrain and ring remain exact inside r=620. */
-public record FrontierHeight(DensityFunction input) implements DensityFunction {
+public record FrontierHeight(DensityFunction input, boolean wilderness, DensityFunction climateA,
+        DensityFunction climateB, DensityFunction relief, DensityFunction micro) implements DensityFunction {
+    public FrontierHeight(DensityFunction input) {
+        this(input,false,DensityFunctions.constant(0),DensityFunctions.constant(0),
+            DensityFunctions.constant(0),DensityFunctions.constant(0));
+    }
     public static final KeyDispatchDataCodec<FrontierHeight> CODEC=KeyDispatchDataCodec.of(
-        DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").xmap(FrontierHeight::new,FrontierHeight::input)
+        RecordCodecBuilder.mapCodec(i->i.group(
+            DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(FrontierHeight::input),
+            Codec.BOOL.optionalFieldOf("wilderness",false).forGetter(FrontierHeight::wilderness),
+            DensityFunction.HOLDER_HELPER_CODEC.optionalFieldOf("climate_a",DensityFunctions.constant(0)).forGetter(FrontierHeight::climateA),
+            DensityFunction.HOLDER_HELPER_CODEC.optionalFieldOf("climate_b",DensityFunctions.constant(0)).forGetter(FrontierHeight::climateB),
+            DensityFunction.HOLDER_HELPER_CODEC.optionalFieldOf("relief",DensityFunctions.constant(0)).forGetter(FrontierHeight::relief),
+            DensityFunction.HOLDER_HELPER_CODEC.optionalFieldOf("micro",DensityFunctions.constant(0)).forGetter(FrontierHeight::micro)
+        ).apply(i,FrontierHeight::new))
     );
 
     private static double smooth(double v) { return FrontierRegion.smooth(v); }
@@ -61,11 +76,16 @@ public record FrontierHeight(DensityFunction input) implements DensityFunction {
         }
         double ring=1-smooth((Math.abs(r-640)-8)/20);
         double trail=Math.max(axis,ring)*smooth((r-620)/60);
-        return terrain+(roadY-terrain)*trail;
+        double legacy=terrain+(roadY-terrain)*trail;
+        if (!wilderness) return legacy;
+        double w=FrontierWilderness.influence(c.blockX(),c.blockZ());
+        if (w==0) return legacy;
+        return FrontierWilderness.terrain(c.blockX(),c.blockZ(),legacy,climateA.compute(c),climateB.compute(c),
+            relief.compute(c),micro.compute(c),w);
     }
 
     @Override public void fillArray(double[] output,ContextProvider provider) { provider.fillAllDirectly(output,this); }
-    @Override public DensityFunction mapAll(Visitor visitor) { return visitor.apply(new FrontierHeight(input.mapAll(visitor))); }
+    @Override public DensityFunction mapAll(Visitor visitor) { return visitor.apply(new FrontierHeight(input.mapAll(visitor),wilderness,climateA.mapAll(visitor),climateB.mapAll(visitor),relief.mapAll(visitor),micro.mapAll(visitor))); }
     @Override public double minValue() { return Math.min(input.minValue(),48); }
     @Override public double maxValue() { return Math.max(input.maxValue()+60,180); }
     @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() { return CODEC; }

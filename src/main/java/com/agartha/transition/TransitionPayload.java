@@ -27,6 +27,7 @@ public record TransitionPayload(long id, Phase phase, Identifier destination) im
         var registrar = event.registrar("2").optional();
         registrar.playToClient(TYPE, CODEC);
         registrar.playToClient(com.agartha.worldgen.QuestState.TYPE, com.agartha.worldgen.QuestState.CODEC);
+        registrar.playToClient(com.agartha.worldgen.JourneyHint.TYPE, com.agartha.worldgen.JourneyHint.CODEC);
     }
 
     public enum Phase {

@@ -1,6 +1,9 @@
 package com.agartha.gear;
 
+import com.agartha.registry.DecorBlocks;
 import com.agartha.registry.AgarthaBlocks;
+import com.agartha.particle.CombatParticles;
+import com.agartha.particle.CombatParticles.Kind;
 import com.agartha.teleport.AgarthaTeleport;
 import com.agartha.worldgen.Archive;
 import com.agartha.worldgen.FrontierGuide;
@@ -33,6 +36,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
@@ -118,8 +122,16 @@ public final class GearMechanics {
 
     /** Three actual positive melee hits against hostiles, not clicking air or blocked attacks. */
     public static void onDamagePost(LivingDamageEvent.Post event){
-        if(!(event.getSource().getEntity() instanceof ServerPlayer p)||event.getSource().getDirectEntity()!=p
-            ||!(event.getEntity() instanceof Enemy)||event.getHealthDamage()<=0||!eligible(p))return;
+        if(!(event.getSource().getEntity() instanceof ServerPlayer p)||event.getHealthDamage()<=0||!eligible(p))return;
+        // The real vanilla entity and origin stack remain unchanged; only an actual damaging hit emits.
+        if(event.getSource().getDirectEntity() instanceof ThrownTrident spear
+            &&spear.level()==p.level()&&event.getEntity().level()==p.level()
+            &&spear.getPickupItemStackOrigin().is(AgarthaGear.POLAR_STAR_SPEAR.get())){
+            Vec3 hit=event.getEntity().position().add(0,event.getEntity().getBbHeight()*.50,0);
+            CombatParticles.emit(p,Kind.SPEAR_IMPACT,hit,spear.getDeltaMovement());
+            return;
+        }
+        if(event.getSource().getDirectEntity()!=p||!(event.getEntity() instanceof Enemy))return;
         ItemStack blade=p.getMainHandItem();
         if(!blade.is(AgarthaGear.DAWN_BLADE.get())||!ready(p,"dawn"))return;
         var state=data(p);
@@ -132,8 +144,7 @@ public final class GearMechanics {
         for(Mob target:hostiles(p,5.0,6,true,event.getEntity())){
             target.hurtServer(p.level(),p.damageSources().playerAttack(p),3.0F);
         }
-        Vec3 center=p.position().add(0,0.8,0);
-        p.level().sendParticles(ParticleTypes.END_ROD,center.x,center.y,center.z,22,1.3,0.25,1.3,0.03);
+        CombatParticles.emit(p,Kind.DAWN_SWEEP,p.position().add(0,.65,0),p.getLookAngle());
         message(p,"dawn_wave");
     }
 
@@ -149,7 +160,7 @@ public final class GearMechanics {
             Vec3 delta=target.position().subtract(p.position()).normalize();
             target.push(delta.x*0.45,0.12,delta.z*0.45);
         }
-        p.level().sendParticles(ParticleTypes.CLOUD,p.getX(),p.getY()+0.15,p.getZ(),28,1.3,0.1,1.3,0.05);
+        CombatParticles.emit(p,Kind.HAMMER_RING,p.position().add(0,.12,0),Vec3.ZERO);
         message(p,"hammer_wave");
     }
 
@@ -162,7 +173,11 @@ public final class GearMechanics {
                 var enchants=new ItemEnchantments.Mutable(stack.getOrDefault(DataComponents.ENCHANTMENTS,ItemEnchantments.EMPTY));
                 if(enchants.getLevel(loyalty)<3){enchants.upgrade(loyalty,3);stack.set(DataComponents.ENCHANTMENTS,enchants.toImmutable());}
             }
-            return super.releaseUsing(stack,level,owner,remaining);
+            boolean released=super.releaseUsing(stack,level,owner,remaining);
+            // Vanilla reports true for a completed throw/spin; no cue on rejected or early release.
+            if(released&&level instanceof ServerLevel&&owner instanceof ServerPlayer player)
+                CombatParticles.emit(player,Kind.SPEAR_LAUNCH,player.getEyePosition().add(player.getLookAngle().scale(.45)),player.getLookAngle());
+            return released;
         }
     }
 
@@ -182,7 +197,11 @@ public final class GearMechanics {
                 arrow.shootFromRotation(p,p.getXRot(),p.getYRot()+offset,0.0F,power*0.88F,0.35F);
                 if(p.level().addFreshEntity(arrow))spawned=true;
             }
-            if(spawned){cooldown(p,"bow",bow,45,false);message(p,"bow_split");}
+            if(spawned){
+                cooldown(p,"bow",bow,45,false);
+                CombatParticles.emit(p,Kind.BOW_SPLIT,p.getEyePosition().add(p.getLookAngle().scale(.55)),p.getLookAngle());
+                message(p,"bow_split");
+            }
         }
     }
     private static AbstractArrow bonusArrow(ServerPlayer p,double damage){
@@ -207,7 +226,7 @@ public final class GearMechanics {
         if(p.level().addFreshEntity(reflected)){
             original.discard();
             cooldown(p,"shield",shield,80,false);
-            p.level().sendParticles(ParticleTypes.END_ROD,p.getX(),p.getY()+1.0,p.getZ(),12,0.35,0.55,0.35,0.02);
+            CombatParticles.emit(p,Kind.SHIELD_REFLECT,p.position().add(0,1.05,0),dir);
             message(p,"reflected");
         }
     }
@@ -224,9 +243,12 @@ public final class GearMechanics {
         ItemStack chest=p.getItemBySlot(EquipmentSlot.CHEST);
         if(AgarthaGear.fullSet(p,AgarthaGear.Tier.SOLARITE)&&ready(p,"solar_armor")){
             cooldown(p,"solar_armor",chest,140,false);
-            event.setNewDamage(event.getNewDamage()*0.70F);message(p,"solar_charge");
+            event.setNewDamage(event.getNewDamage()*0.70F);
+            CombatParticles.emit(p,Kind.SOLAR_GUARD,p.position().add(0,1.05,0),p.getLookAngle());
+            message(p,"solar_charge");
         }else if(AgarthaGear.fullSet(p,AgarthaGear.Tier.GUARDIAN)&&data(p).getLongOr("guardian_until",0)>now(p)){
             event.setNewDamage(event.getNewDamage()*0.75F);
+            CombatParticles.emit(p,Kind.GUARDIAN_WARD,p.position().add(0,1.05,0),p.getLookAngle());
         }
     }
 
@@ -242,7 +264,10 @@ public final class GearMechanics {
         CompoundTag s=data(p);long tick=now(p);
         ensureDimension(p,s);
         var equipped=AgarthaGear.fullTier(p);
-        if(equipped==AgarthaGear.Tier.POLAR&&p.getTicksFrozen()>0)p.setTicksFrozen(0);
+        if(equipped==AgarthaGear.Tier.POLAR&&p.getTicksFrozen()>0){
+            p.setTicksFrozen(0);
+            CombatParticles.emit(p,Kind.POLAR_FROST,p.position().add(0,.12,0),Vec3.ZERO);
+        }
         boolean jump=p.getLastClientInput().jump(),shift=p.getLastClientInput().shift();
         boolean lastJump=s.getBooleanOr("last_jump",false),lastShift=s.getBooleanOr("last_shift",false);
         boolean jumpEdge=jump&&!lastJump,shiftEdge=shift&&!lastShift;
@@ -265,11 +290,12 @@ public final class GearMechanics {
             if(equipped==AgarthaGear.Tier.AURORITE&&ready(p,"air_jump")){
                 s.putBoolean("air_jump_used",true);cooldown(p,"air_jump",p.getItemBySlot(EquipmentSlot.CHEST),12,false);
                 Vec3 v=p.getDeltaMovement();motion(p,new Vec3(v.x,Math.max(v.y,0.53),v.z));
-                p.level().sendParticles(ParticleTypes.END_ROD,p.getX(),p.getY(),p.getZ(),12,0.33,0.12,0.33,0.03);
+                CombatParticles.emit(p,Kind.AURORA_JUMP,p.position().add(0,.12,0),Vec3.ZERO);
                 message(p,"air_jump");
             }else if(equipped==AgarthaGear.Tier.ASTRAL&&ready(p,"hover")){
                 s.putBoolean("air_jump_used",true);cooldown(p,"hover",p.getItemBySlot(EquipmentSlot.CHEST),220,false);
                 s.putLong("hover_until",tick+32);Vec3 v=p.getDeltaMovement();motion(p,new Vec3(v.x,Math.max(v.y,0.06),v.z));
+                CombatParticles.emit(p,Kind.ASTRAL_HOVER,p.position().add(0,.12,0),Vec3.ZERO);
                 message(p,"hover");
             }
         }
@@ -280,6 +306,7 @@ public final class GearMechanics {
         }else if(hover!=0)s.putLong("hover_until",0);
         if(shiftEdge&&equipped==AgarthaGear.Tier.GUARDIAN&&ready(p,"guardian")){
             cooldown(p,"guardian",p.getItemBySlot(EquipmentSlot.CHEST),220,false);s.putLong("guardian_until",tick+60);
+            CombatParticles.emit(p,Kind.GUARDIAN_WARD,p.position().add(0,1.05,0),p.getLookAngle());
             message(p,"guardian");
         }
         if(equipped!=AgarthaGear.Tier.GUARDIAN&&s.getLongOr("guardian_until",0)!=0)s.putLong("guardian_until",0);
@@ -350,6 +377,7 @@ public final class GearMechanics {
         if(horizontal.lengthSqr()<0.01)return false;
         Vec3 v=p.getDeltaMovement();
         motion(p,new Vec3(horizontal.x*0.98,Math.max(v.y,0.08),horizontal.z*0.98));
+        CombatParticles.emit(p,Kind.DAGGER_DASH,p.position().add(0,.65,0),horizontal);
         return true; // vanilla collisions stop the dash; no teleport through walls.
     }
     private static boolean canPlaceTemp(ServerPlayer p,BlockPos pos){
@@ -372,7 +400,7 @@ public final class GearMechanics {
         if(!mobile(p)){message(p,"no_space");return false;}
         Vec3 aim=p.getLookAngle();BlockPos pos=BlockPos.containing(p.getX()+aim.x*2.0,p.getY()-1.0,p.getZ()+aim.z*2.0);
         if(!tryTemporaryBlock(p,pos,false)){message(p,"no_space");return false;}
-        p.level().sendParticles(ParticleTypes.END_ROD,pos.getX()+0.5,pos.getY()+1.0,pos.getZ()+0.5,10,0.3,0.2,0.3,0.02);
+        CombatParticles.emit(p,Kind.STAFF_PLATFORM,pos.getCenter().add(0,.62,0),Vec3.ZERO);
         return true;
     }
     private static boolean tryPocketLight(ServerPlayer p){
@@ -391,7 +419,7 @@ public final class GearMechanics {
         message(p,"ring_bound",landing.getX(),landing.getY(),landing.getZ());return true;
     }
     private static boolean isBeacon(BlockState state){
-        return state.is(AgarthaBlocks.LANTERN.get())||state.is(Blocks.LODESTONE)||state.is(Blocks.OCHRE_FROGLIGHT);
+        return state.is(AgarthaBlocks.LANTERN.get())||state.is(Blocks.LODESTONE)||state.is(Blocks.OCHRE_FROGLIGHT)||state.is(DecorBlocks.SOLAR_LIGHT.get());
     }
     private static boolean safeLanding(ServerPlayer p,BlockPos pos){
         ServerLevel l=p.level();if(!l.hasChunkAt(pos)||!l.isInWorldBounds(pos.below())||!l.isInWorldBounds(pos.above())

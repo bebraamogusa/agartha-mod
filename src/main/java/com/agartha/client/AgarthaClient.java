@@ -67,6 +67,7 @@ public final class AgarthaClient {
     @SubscribeEvent
     public static void registerPayloads(RegisterClientPayloadHandlersEvent event) {
         event.register(com.agartha.worldgen.QuestState.TYPE,(payload, context)->QuestHud.update(payload));
+        event.register(com.agartha.worldgen.JourneyHint.TYPE,(payload, context)->Minecraft.getInstance().execute(()->QuestHud.updateJourney(payload)));
         event.register(TransitionPayload.TYPE, (payload, context) -> receive(payload));
         event.register(com.agartha.sun.SunEventPayload.TYPE,(payload, context)->SunEventVisual.accept(payload.state(),payload.remaining(),payload.next(),payload.delay()));
     }

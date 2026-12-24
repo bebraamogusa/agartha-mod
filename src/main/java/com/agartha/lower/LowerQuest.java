@@ -44,7 +44,7 @@ public final class LowerQuest {
         return true;
     }
     public static boolean eligibleEntry(ServerPlayer p){return oldComplete(p)&&complete(p,6)&&complete(p,7);}
-    private static boolean award(ServerPlayer p,int chapter,String criterion){
+    static boolean award(ServerPlayer p,int chapter,String criterion){
         var a=p.level().getServer().getAdvancements().get(key("lower/"+IDS[chapter-6]));
         return a!=null&&p.getAdvancements().award(a,criterion);
     }
@@ -70,6 +70,7 @@ public final class LowerQuest {
                     if(!criterion(p,9,"archive"))say(p,"hint.archive");
                     if(threeRecords(p))say(p,"hint.restore");
                 }else say(p,"hint."+TITLES[i]);
+                if(chapter==8||chapter==10) supplySummary(p);
                 break;
             }
         }
@@ -101,8 +102,11 @@ public final class LowerQuest {
     }
     /** Exploration remains possible in already-generated 0.10 terrain even if a chest/crystal was harvested. */
     public static void tick(PlayerTickEvent.Post event){
-        if(!(event.getEntity() instanceof ServerPlayer p)||!living(p)||p.tickCount%20!=0||
-           !p.level().dimension().equals(AgarthaTeleport.AGARTHA_LEVEL)||!oldComplete(p))return;
+        if(!(event.getEntity() instanceof ServerPlayer p)||p.tickCount%20!=0)return;
+        com.agartha.sun.ServiceLine.tick(p);
+        if(!living(p)||!p.level().dimension().equals(AgarthaTeleport.AGARTHA_LEVEL))return;
+        ServiceRecords.welcome(p);
+        if(!oldComplete(p))return;
         if(!complete(p,6)&&!p.getPersistentData().getBooleanOr("agartha_lower_notice",false)){
             p.getPersistentData().putBoolean("agartha_lower_notice",true);say(p,"notice");say(p,"hint.vi");
         }
@@ -118,6 +122,7 @@ public final class LowerQuest {
     static void entered(ServerPlayer p){
         if(eligibleEntry(p)&&p.level().dimension().equals(LowerAgartha.LOWER_LEVEL)&&award(p,8,"descended")){
             say(p,"lore.descent");say(p,"hint.ruins");say(p,"hint.crypt");say(p,"hint.archive");say(p,"hint.exit");
+            if(!complete(p,10))supplySummary(p);
         }
     }
     private static boolean threeRecords(ServerPlayer p){
@@ -134,6 +139,7 @@ public final class LowerQuest {
         if(event.getHand()!=InteractionHand.MAIN_HAND||!(event.getEntity() instanceof ServerPlayer p)||!living(p)||
             p.getEyePosition().distanceToSqr(event.getPos().getCenter())>36)return;
         BlockPos at=event.getPos();var level=p.level();
+        if(ServiceRecords.use(p,at)){cancel(event);return;}
         if(level.dimension().equals(AgarthaTeleport.AGARTHA_LEVEL)){
             if(at.equals(LowerAgartha.UPPER_PANEL)&&Archive.isScreen(level,at)&&p.isShiftKeyDown()){
                 cancel(event);LowerAgartha.enter(p);
@@ -178,6 +184,34 @@ public final class LowerQuest {
             if(threeRecords(p)&&!complete(p,9))say(p,"hint.restore");
         }
     }
+    private record ForgeSupplies(int ingots,int hearts){}
+    private static ForgeSupplies supplies(ServerPlayer p){
+        int ingots=0,hearts=0;
+        for(int i=0;i<p.getInventory().getContainerSize();i++){
+            var stack=p.getInventory().getItem(i);
+            if(stack.is(AgarthaMachines.SOLARITE_INGOT.get()))ingots+=stack.getCount();
+            if(stack.is(AgarthaMachines.CRYSTAL_HEART.get()))hearts+=stack.getCount();
+        }
+        return new ForgeSupplies(ingots,hearts);
+    }
+    public static boolean hasMaterials(ServerPlayer p){
+        var s=supplies(p);return s.ingots()>=2&&s.hearts()>=1;
+    }
+    private static void supplySummary(ServerPlayer p){
+        var stock=supplies(p);
+        p.sendSystemMessage(tr("supplies.status").append(Component.translatable("lower.agartha.supplies.count",stock.ingots(),stock.hearts())),false);
+        if(stock.ingots()<2||stock.hearts()<1)say(p,"supplies.help");
+        else say(p,"supplies.ready");
+    }
+    /** Read-only in any dimension: actual repair recipe, no grants or altered progression. */
+    public static int supplyGuide(ServerPlayer p){
+        supplySummary(p);
+        say(p,"supplies.solarite");
+        say(p,"supplies.heart");
+        say(p,"supplies.craft");
+        say(p,"supplies.return");
+        return 1;
+    }
     private static int heartSlot(ServerPlayer p){
         for(int i=0;i<p.getInventory().getContainerSize();i++)
             if(p.getInventory().getItem(i).is(AgarthaMachines.CRYSTAL_HEART.get()))return i;
@@ -191,8 +225,17 @@ public final class LowerQuest {
             !p.level().getBlockState(LowerDungeon.FORGE).is(AgarthaMachines.SUN_FORGE.get())){
             say(p,"forge_locked");return false;
         }
-        var held=p.getMainHandItem();int heart=heartSlot(p);
-        if(!held.is(AgarthaMachines.SOLARITE_INGOT.get())||held.getCount()<2||heart<0){say(p,"forge_materials");return false;}
+        var held=p.getMainHandItem();
+        if(held.isEmpty()&&p.isShiftKeyDown()&&ServiceRecords.hasKit(p)){
+            if(!ServiceRecords.tuned(p)){
+                p.sendSystemMessage(Component.translatable("service.agartha.mismatch","I".repeat(ServiceRecords.dial(p,"collar")),"I".repeat(ServiceRecords.dial(p,"lens"))));
+                return false;
+            }
+            if(!award(p,10,"repaired"))return false;
+            ServiceRecords.say(p,"forge");say(p,"complete");return true;
+        }
+        int heart=heartSlot(p);
+        if(!held.is(AgarthaMachines.SOLARITE_INGOT.get())||held.getCount()<2||heart<0){say(p,"forge_materials");supplySummary(p);return false;}
         if(!award(p,10,"repaired"))return false;
         if(!p.isCreative()){
             held.shrink(2);p.getInventory().removeItem(heart,1);p.getInventory().setChanged();

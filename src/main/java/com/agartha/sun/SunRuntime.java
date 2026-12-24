@@ -35,6 +35,7 @@ public final class SunRuntime {
         NeoForge.EVENT_BUS.addListener(SunRuntime::cloneData);
         NeoForge.EVENT_BUS.addListener(SunRuntime::playerDeath);
         NeoForge.EVENT_BUS.addListener(SunRuntime::playerLogout);
+        NeoForge.EVENT_BUS.addListener(SunRuntime::playerChangedDimension);
         NeoForge.EVENT_BUS.addListener(SunDefense::drops);
         NeoForge.EVENT_BUS.addListener(SunEvents::expire);
         LowerMobs.stormPredicate(SunEvents::polarStorm);
@@ -45,12 +46,28 @@ public final class SunRuntime {
         if(!SunProgress.lowerComplete(p))p.sendSystemMessage(Component.translatable("sun.agartha.need_forge"),false);
         else if(!SunProgress.done(p,SunProgress.ECLIPSE))p.sendSystemMessage(Component.translatable("sun.agartha.defense_hint"),false);
         else{
-            p.sendSystemMessage(Component.translatable("sun.agartha.skald_hint"),false);
-            p.sendSystemMessage(Component.translatable("sun.agartha.helion_hint"),false);
-            if(SunProgress.done(p,SunProgress.HEART)&&SunProgress.done(p,SunProgress.FANG))
-                p.sendSystemMessage(Component.translatable("sun.agartha.nameless_hint"),false);
+            boolean heart=SunProgress.done(p,SunProgress.HEART),fang=SunProgress.done(p,SunProgress.FANG);
+            if(!fang)p.sendSystemMessage(Component.translatable("sun.agartha.skald_hint"),false);
+            if(!heart)p.sendSystemMessage(Component.translatable("sun.agartha.helion_hint"),false);
+            if(heart&&fang){
+                if(!SunProgress.done(p,SunProgress.LAST_GUARDIAN))
+                    p.sendSystemMessage(Component.translatable("sun.agartha.nameless_hint"),false);
+                else if(!SunProgress.done(p,SunProgress.PRICE)){
+                    if(!p.level().dimension().equals(SunArena.LEVEL)||SunArena.containing(p.blockPosition())!=SunBoss.Kind.NAMELESS)
+                        p.sendSystemMessage(Component.translatable("sun.agartha.archive_return"),false);
+                    p.sendSystemMessage(Component.translatable("sun.agartha.archive_hint"),false);
+                }else p.sendSystemMessage(Component.translatable("sun.agartha.story_complete"),false);
+            }
         }
-        if(p.level().dimension().equals(SunArena.LEVEL))p.sendSystemMessage(Component.translatable("sun.agartha.arena_hint"),false);
+        if(p.level().dimension().equals(SunArena.LEVEL)){
+            var kind=SunArena.containing(p.blockPosition());
+            String victory=kind==null?null:switch(kind){
+                case HELION->SunProgress.HEART;case SKALD->SunProgress.FANG;case NAMELESS->SunProgress.LAST_GUARDIAN;
+            };
+            // A completed encounter is no longer the next story step. The exit and optional rematches remain available.
+            boolean completed=victory!=null&&SunProgress.done(p,victory);
+            p.sendSystemMessage(Component.translatable(completed?"sun.agartha.arena_exit_hint":"sun.agartha.arena_hint"),false);
+        }
         return 1;
     }
     public static boolean pending(ServerPlayer p){return SunTravel.pending(p);}
@@ -62,10 +79,13 @@ public final class SunRuntime {
         old.getCompound(SunTravel.ORIGIN).ifPresent(tag->next.put(SunTravel.ORIGIN,tag.copy()));
     }
     private static void playerDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent e){
-        if(e.getEntity() instanceof ServerPlayer p)SunTravel.cancel(p);
+        if(e.getEntity() instanceof ServerPlayer p){SunTravel.cancel(p);SunBoss.clearBar(p);}
     }
     private static void playerLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){
-        if(e.getEntity() instanceof ServerPlayer p)SunTravel.cancel(p);
+        if(e.getEntity() instanceof ServerPlayer p){SunTravel.cancel(p);SunBoss.clearBar(p);}
+    }
+    private static void playerChangedDimension(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerChangedDimensionEvent e){
+        if(!e.getTo().equals(SunArena.LEVEL)&&e.getEntity() instanceof ServerPlayer p)SunBoss.clearBar(p);
     }
     public static int defend(ServerPlayer p){return SunDefense.start(p);}
     public static int festival(ServerPlayer p){return SunEvents.festival(p);}
@@ -113,23 +133,33 @@ public final class SunRuntime {
             .unwrapKey().map(k->k.identifier().toString()).orElse("");
         return biome.equals("agartha:agartha")||biome.equals("agartha:frozen_lake");
     }
+    private static int challengeRefusal(ServerPlayer p,String reason,Object...args){
+        p.sendSystemMessage(Component.translatable("sun.agartha."+reason,args),false);return 0;
+    }
     public static int challenge(ServerPlayer p){
-        if(!p.isAlive()||p.isSpectator()||!p.level().dimension().equals(SunArena.LEVEL))return 0;
+        if(!p.isAlive()||p.isSpectator())return 0;
+        if(!p.level().dimension().equals(SunArena.LEVEL))return challengeRefusal(p,"challenge_location");
         SunBoss.Kind k=SunArena.containing(p.blockPosition());
-        if(k==null||p.getEyePosition().distanceToSqr(SunArena.challenge(k).getCenter())>7*7)return 0;
+        if(k==null)return challengeRefusal(p,"challenge_location");
+        BlockPos plate=SunArena.challenge(k);
+        if(p.getEyePosition().distanceToSqr(plate.getCenter())>7*7)
+            return challengeRefusal(p,"challenge_plate",plate.getX(),plate.getY(),plate.getZ());
         ServerLevel l=p.level();
-        if(l.getDifficulty()==Difficulty.PEACEFUL||!SunProgress.canFight(p,k)||!SunProgress.ready(p,k)
-            ||!SunArena.active(l,k)||!l.getBlockState(SunArena.challenge(k)).is(AgarthaBlocks.RUNIC_TILE.get())
-            ||!l.getEntitiesOfClass(SunBoss.class,SunArena.bounds(k),m->m.encounterActive()).isEmpty()){
-            p.sendSystemMessage(Component.translatable("sun.agartha.challenge_unready"),false);return 0;
-        }
+        // Same gate predicates, same order, same return codes. Explain the first failing predicate.
+        if(l.getDifficulty()==Difficulty.PEACEFUL)return challengeRefusal(p,"challenge_peaceful");
+        if(!SunProgress.canFight(p,k))return challengeRefusal(p,"progress_locked");
+        if(!SunProgress.ready(p,k))return challengeRefusal(p,"challenge_cooldown",SunProgress.rematchWaitSeconds(p,k));
+        if(!SunArena.active(l,k))return challengeRefusal(p,"challenge_loading");
+        if(!l.getBlockState(plate).is(AgarthaBlocks.RUNIC_TILE.get()))return challengeRefusal(p,"challenge_missing");
+        if(!l.getEntitiesOfClass(SunBoss.class,SunArena.bounds(k),m->m.encounterActive()).isEmpty())
+            return challengeRefusal(p,"challenge_busy");
         BlockPos at=SunArena.center(k);
         SunBoss m=SunRegistries.type(k).create(l,EntitySpawnReason.EVENT);
-        if(m==null||!SunArena.solidFloor(l,at))return 0;
+        if(m==null||!SunArena.solidFloor(l,at))return challengeRefusal(p,"challenge_space");
         m.snapTo(at,0,0);
-        if(!SunArena.safe(l,m))return 0;
+        if(!SunArena.safe(l,m))return challengeRefusal(p,"challenge_space");
         m.start(p);
-        if(!l.addFreshEntity(m))return 0;
+        if(!l.addFreshEntity(m))return challengeRefusal(p,"challenge_space");
         p.sendSystemMessage(Component.translatable("sun.agartha.challenge_start",m.getDisplayName()),false);return 1;
     }
     private static void playerTick(PlayerTickEvent.Post e){

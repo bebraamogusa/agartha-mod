@@ -1,5 +1,6 @@
 package com.agartha.worldgen;
 
+import com.agartha.registry.DecorBlocks;
 import com.agartha.teleport.AgarthaTeleport;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -84,7 +85,8 @@ public final class LivingCity {
             }
             // Only establish occupations in original house interiors; if the player remodeled it, leave it alone.
             if (!level.getWorldBorder().isWithinBounds(home)
-                || !level.getBlockState(home.below()).is(Blocks.SPRUCE_PLANKS)
+                || !(level.getBlockState(home.below()).is(Blocks.SPRUCE_PLANKS) ||
+                    level.getBlockState(home.below()).is(DecorBlocks.SILVER_PLANKS.get()))
                 || !level.getBlockState(home).isAir() || !level.getBlockState(home.above()).isAir()) {
                 census.delayRetry(i,now);continue;
             }

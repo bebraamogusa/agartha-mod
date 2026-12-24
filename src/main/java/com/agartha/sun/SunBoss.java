@@ -1,9 +1,12 @@
 package com.agartha.sun;
 
 import java.util.UUID;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleOptions;
+import com.agartha.particle.BossParticles;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -29,17 +32,36 @@ import net.minecraft.world.phys.Vec3;
 /** Bounded challenge encounter. All damage, pylon state, ownership and rewards are server-authoritative. */
 public final class SunBoss extends Monster {
     public enum Kind { HELION, SKALD, NAMELESS }
-    public enum Attack { IDLE, RAY, RING, SLAM, BURROW, BLIZZARD, MIRROR, NULL_FIELD }
+    // Do not reorder: the first eight ordinals are stored in existing save data.
+    public enum Attack { IDLE, RAY, RING, SLAM, BURROW, BLIZZARD, MIRROR, NULL_FIELD,
+        HELION_SOLAR_CROSS, HELION_FLARE, SKALD_ICE_WALL, SKALD_FROST_WAKE, NAMELESS_ECLIPSE, NAMELESS_SCYTHE }
     private static final EntityDataAccessor<Integer> PHASE=SynchedEntityData.defineId(SunBoss.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ATTACK=SynchedEntityData.defineId(SunBoss.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> TIMER=SynchedEntityData.defineId(SunBoss.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> NODES=SynchedEntityData.defineId(SunBoss.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> CORE=SynchedEntityData.defineId(SunBoss.class,EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> ATTACK_STAGE=SynchedEntityData.defineId(SunBoss.class,EntityDataSerializers.INT);
     private UUID owner;
     private boolean started,rewarded;
     private int sequence,rest=35,idle,openTicks;
     private Vec3 strike=Vec3.ZERO,rayOrigin=Vec3.ZERO;
     private ServerBossEvent bar;
+    // At most one currently owned encounter per player. Server-thread only; never
+    // persist a player/entity reference, and never touch other mods' boss events.
+    private static final Map<UUID,ServerBossEvent> ACTIVE_BARS=new HashMap<>();
+    private static void removePlayer(ServerBossEvent event,UUID id){
+        for(ServerPlayer shown:List.copyOf(event.getPlayers()))
+            if(shown.getUUID().equals(id))event.removePlayer(shown);
+    }
+    static void clearBar(ServerPlayer p){
+        ServerBossEvent event=ACTIVE_BARS.remove(p.getUUID());
+        if(event!=null)removePlayer(event,p.getUUID());
+    }
+    static void clearBarsOnStop(){
+        var events=List.copyOf(ACTIVE_BARS.values());
+        ACTIVE_BARS.clear();
+        for(ServerBossEvent event:events)event.removeAllPlayers();
+    }
     public SunBoss(EntityType<? extends SunBoss> type,Level level){
         super(type,level);setPersistenceRequired();xpReward=0;
         if(kind()==Kind.SKALD){setNoGravity(true);noPhysics=true;}
@@ -51,11 +73,12 @@ public final class SunBoss extends Monster {
     }
     @Override protected void registerGoals(){}
     @Override protected void defineSynchedData(SynchedEntityData.Builder d){
-        super.defineSynchedData(d);d.define(PHASE,1);d.define(ATTACK,0);d.define(TIMER,0);d.define(NODES,0);d.define(CORE,false);
+        super.defineSynchedData(d);d.define(PHASE,1);d.define(ATTACK,0);d.define(TIMER,0);d.define(NODES,0);d.define(CORE,false);d.define(ATTACK_STAGE,0);
     }
     public int phase(){return entityData.get(PHASE);}
     public Attack attack(){return Attack.values()[Math.clamp(entityData.get(ATTACK),0,Attack.values().length-1)];}
     public int telegraphTicks(){return entityData.get(TIMER);}
+    public int attackStage(){return entityData.get(ATTACK_STAGE);}
     public int nodeMask(){return entityData.get(NODES);}
     public boolean coreOpen(){return entityData.get(CORE);}
     public UUID challenger(){return owner;}
@@ -63,7 +86,8 @@ public final class SunBoss extends Monster {
     void start(ServerPlayer p){
         started=true;rewarded=false;owner=p.getUUID();idle=0;
         setHomeTo(SunArena.center(kind()),SunArena.R-2);setPersistenceRequired();
-        setHealth(getMaxHealth());rest=35;
+        setHealth(getMaxHealth());rest=45;
+        p.sendSystemMessage(Component.translatable("sun.agartha.fight_hint."+kind().name().toLowerCase(java.util.Locale.ROOT)),false);
     }
     private static boolean valid(ServerPlayer p,Kind k){
         return p!=null&&p.isAlive()&&!p.isRemoved()&&!p.isSpectator()&&p.level().dimension().equals(SunArena.LEVEL)
@@ -78,10 +102,19 @@ public final class SunBoss extends Monster {
         if(bar==null)bar=new ServerBossEvent(getUUID(),getDisplayName(),
             switch(kind()){case HELION->BossEvent.BossBarColor.YELLOW;case SKALD->BossEvent.BossBarColor.BLUE;case NAMELESS->BossEvent.BossBarColor.PURPLE;},
             BossEvent.BossBarOverlay.PROGRESS);
+        ServerBossEvent previous=ACTIVE_BARS.put(p.getUUID(),bar);
+        if(previous!=null&&previous!=bar)removePlayer(previous,p.getUUID());
         bar.addPlayer(p);bar.setProgress(Math.clamp(getHealth()/getMaxHealth(),0F,1F));
-        bar.setDarkenScreen(kind()==Kind.NAMELESS&&phase()>=2);
+        Component title=Component.translatable("sun.agartha.bossbar_phase",getDisplayName(),phase());
+        bar.setName(title);
+        // Never obscure required floor telegraphs with the vanilla screen-darkening bossbar effect.
+        bar.setDarkenScreen(false);
     }
-    private void hideBar(){if(bar!=null)bar.removeAllPlayers();}
+    private void hideBar(){
+        if(bar==null||bar.getPlayers().isEmpty())return;
+        for(ServerPlayer shown:bar.getPlayers())ACTIVE_BARS.remove(shown.getUUID(),bar);
+        bar.removeAllPlayers();
+    }
     @Override public void remove(Entity.RemovalReason reason){hideBar();super.remove(reason);}
     @Override public boolean canUsePortal(boolean ignorePassenger){return false;}
     @Override public boolean isPushable(){return false;}
@@ -97,6 +130,8 @@ public final class SunBoss extends Monster {
         ServerPlayer p=player(l);
         if(p==null||!SunArena.active(l,kind())){
             hideBar();getNavigation().stop();
+            // Never resume an old windup with one tick remaining after a disconnect/chunk pause.
+            if(attack()!=Attack.IDLE)cancelTelegraph(l);
             if(++idle>=600)discard();
             return;
         }
@@ -104,7 +139,7 @@ public final class SunBoss extends Monster {
         int desired=getHealth()<=getMaxHealth()*.30F?3:getHealth()<=getMaxHealth()*.66F?2:1;
         if(desired>phase()){
             entityData.set(PHASE,desired);entityData.set(NODES,0);entityData.set(CORE,false);openTicks=0;
-            rest=Math.max(rest,20);
+            cancelTelegraph(l);rest=Math.max(rest,38);
             l.playSound(null,blockPosition(),SoundEvents.RESPAWN_ANCHOR_CHARGE,SoundSource.HOSTILE,1F,.7F);
             p.sendSystemMessage(Component.translatable("sun.agartha.phase",getDisplayName(),desired),true);
             if(kind()==Kind.HELION&&desired==3)p.sendSystemMessage(Component.translatable("sun.agartha.align_hint"),false);
@@ -122,9 +157,24 @@ public final class SunBoss extends Monster {
                 Vec3 next=new Vec3(from.x+(t.x-from.x)*.24,y,from.z+(t.z-from.z)*.24);
                 if(SunArena.loaded(l,BlockPos.containing(next)))setPos(next);
             }
-            if(left%5==0 || left==3)warn(l,a);
-            if(left<=1){resolve(l,p,a);entityData.set(ATTACK,0);entityData.set(TIMER,0);rest=phase()==3?22:34;}
-            else entityData.set(TIMER,left-1);
+            if(kind()!=Kind.SKALD||a!=Attack.BURROW)faceStrike();
+            if(left%10==0||left==3)warn(l,a);
+            if(left<=1){
+                resolve(l,p,a);
+                if(valid(p,kind())&&attackStage()+1<SunAttackPattern.stages(a)){
+                    entityData.set(ATTACK_STAGE,attackStage()+1);
+                    entityData.set(TIMER,SunAttackPattern.warningTicks(a,phase(),attackStage()));
+                    describeAttack(l,p,a);warn(l,a);
+                }else {
+                    entityData.set(ATTACK,0);entityData.set(TIMER,0);entityData.set(ATTACK_STAGE,0);
+                    rest=SunAttackPattern.recoveryTicks(a,phase());
+                    if(valid(p,kind())){
+                        String hint=kind()==Kind.HELION&&phase()==3&&!coreOpen()?"align_hint":
+                            kind()==Kind.NAMELESS&&phase()>=2&&SunEcho.shielding(l,this)?"mirror_shielded":"attack.recover";
+                        p.sendSystemMessage(Component.translatable("sun.agartha."+hint),true);
+                    }
+                }
+            }else entityData.set(TIMER,left-1);
             return;
         }
         if(kind()==Kind.SKALD)swim(l,p);
@@ -142,45 +192,61 @@ public final class SunBoss extends Monster {
             }
         }
     }
+    private void faceStrike(){
+        Vec3 aim=strike.subtract(position());
+        if(aim.horizontalDistanceSqr()<.04)return;
+        float yaw=(float)Math.toDegrees(Math.atan2(-aim.x,aim.z));setYRot(yaw);setYBodyRot(yaw);setYHeadRot(yaw);
+    }
+    private void cancelTelegraph(ServerLevel l){
+        entityData.set(ATTACK,0);entityData.set(TIMER,0);entityData.set(ATTACK_STAGE,0);
+        rest=Math.max(rest,32);
+        if(kind()==Kind.SKALD&&getY()<SunArena.Y&&SunArena.loaded(l,blockPosition()))setPos(getX(),SunArena.Y,getZ());
+    }
     private Attack nextAttack(){
-        int n=sequence++;
-        return switch(kind()){
-            case HELION -> phase()==1?(n%2==0?Attack.SLAM:Attack.RAY):
-                n%3==0?Attack.RAY:n%3==1?Attack.RING:Attack.SLAM;
-            case SKALD -> n%3==0?Attack.BURROW:n%3==1?Attack.BLIZZARD:Attack.SLAM;
-            case NAMELESS -> phase()==1?(n%2==0?Attack.SLAM:Attack.RAY):
-                n%4==0?Attack.MIRROR:n%4==1?Attack.NULL_FIELD:n%4==2?Attack.RAY:Attack.RING;
+        int n=sequence;if(sequence==Integer.MAX_VALUE)sequence=0;else sequence++;
+        Attack[] schedule=switch(kind()){
+            case HELION -> switch(phase()){
+                case 1->new Attack[]{Attack.RAY,Attack.HELION_SOLAR_CROSS,Attack.SLAM};
+                case 2->new Attack[]{Attack.HELION_SOLAR_CROSS,Attack.RAY,Attack.HELION_FLARE};
+                default->new Attack[]{Attack.HELION_FLARE,Attack.HELION_SOLAR_CROSS,Attack.RAY};};
+            case SKALD -> switch(phase()){
+                case 1->new Attack[]{Attack.BURROW,Attack.SKALD_FROST_WAKE,Attack.BLIZZARD};
+                case 2->new Attack[]{Attack.SKALD_ICE_WALL,Attack.BURROW,Attack.SKALD_FROST_WAKE};
+                default->new Attack[]{Attack.SKALD_FROST_WAKE,Attack.SKALD_ICE_WALL,Attack.BURROW};};
+            case NAMELESS -> switch(phase()){
+                case 1->new Attack[]{Attack.NAMELESS_SCYTHE,Attack.MIRROR,Attack.RAY};
+                case 2->new Attack[]{Attack.MIRROR,Attack.NAMELESS_SCYTHE,Attack.NULL_FIELD,Attack.NAMELESS_ECLIPSE};
+                default->new Attack[]{Attack.NAMELESS_ECLIPSE,Attack.NAMELESS_SCYTHE,Attack.MIRROR,Attack.NULL_FIELD};};
         };
+        return schedule[Math.floorMod(n,schedule.length)];
     }
     private void begin(ServerLevel l,ServerPlayer p,Attack a){
         strike=a==Attack.BURROW?burrowTarget(p.position()):SunArena.clamp(kind(),p.position(),15);
-        rayOrigin=position();
-        int delay=switch(a){case RAY->24;case RING->30;case SLAM->24;case BURROW->34;case BLIZZARD->34;case MIRROR->35;case NULL_FIELD->32;default->24;};
-        if(phase()==3)delay=Math.max(18,delay-5);
-        entityData.set(ATTACK,a.ordinal());entityData.set(TIMER,delay);
-        getNavigation().stop();
-        p.sendSystemMessage(Component.translatable("sun.agartha.attack."+a.name().toLowerCase(java.util.Locale.ROOT)),true);
-        l.playSound(null,blockPosition(),a==Attack.BURROW?SoundEvents.AMETHYST_BLOCK_CHIME:SoundEvents.BEACON_POWER_SELECT,SoundSource.HOSTILE,.85F,.65F);
-        warn(l,a);
+        rayOrigin=position();entityData.set(ATTACK,a.ordinal());entityData.set(ATTACK_STAGE,0);
+        entityData.set(TIMER,SunAttackPattern.warningTicks(a,phase(),0));
+        getNavigation().stop();faceStrike();describeAttack(l,p,a);warn(l,a);
     }
-    private ParticleOptions color(){return switch(kind()){case HELION->ParticleTypes.FLAME;case SKALD->ParticleTypes.SNOWFLAKE;case NAMELESS->ParticleTypes.REVERSE_PORTAL;};}
+    private void describeAttack(ServerLevel l,ServerPlayer p,Attack a){
+        Component tell=Component.translatable("sun.agartha.attack."+a.name().toLowerCase(java.util.Locale.ROOT));
+        if(SunAttackPattern.stages(a)>1)tell=Component.translatable("sun.agartha.attack_step",tell,attackStage()+1,SunAttackPattern.stages(a));
+        p.sendSystemMessage(tell,true);
+        l.playSound(null,blockPosition(),switch(kind()){
+            case HELION->SoundEvents.BEACON_POWER_SELECT;
+            case SKALD->SoundEvents.AMETHYST_BLOCK_CHIME;
+            case NAMELESS->SoundEvents.ILLUSIONER_PREPARE_MIRROR;
+        },SoundSource.HOSTILE,.95F,.6F+.13F*attackStage());
+    }
+    private BossParticles.Kind edgeCue(){return switch(kind()){
+        case HELION->BossParticles.Kind.HELION_EDGE;case SKALD->BossParticles.Kind.SKALD_EDGE;case NAMELESS->BossParticles.Kind.NAMELESS_EDGE;};}
+    private BossParticles.Kind warningCue(){return switch(kind()){
+        case HELION->BossParticles.Kind.HELION_WARNING;case SKALD->BossParticles.Kind.SKALD_WARNING;case NAMELESS->BossParticles.Kind.NAMELESS_WARNING;};}
+    private BossParticles.Kind impactCue(){return switch(kind()){
+        case HELION->BossParticles.Kind.HELION_IMPACT;case SKALD->BossParticles.Kind.SKALD_IMPACT;case NAMELESS->BossParticles.Kind.NAMELESS_IMPACT;};}
     private void warn(ServerLevel l,Attack a){
-        if(a==Attack.RAY){
-            Vec3 d=strike.subtract(rayOrigin);double h=Math.max(.001,d.horizontalDistance());
-            Vec3 n=new Vec3(d.x/h,0,d.z/h);
-            for(double f=1;f<=20;f+=1.35){
-                Vec3 p=rayOrigin.add(n.scale(f));
-                if(SunArena.inside(kind(),p))l.sendParticles(color(),p.x,SunArena.Y+1,p.z,1,.12,.17,.12,0);
-            }
-            return;
-        }
-        Vec3 c=a==Attack.RING?rayOrigin:strike;
-        double radius=switch(a){case RING->7;case BLIZZARD->6;case NULL_FIELD->5;case MIRROR->4;case BURROW->3.6;default->4.4;};
-        for(double r:a==Attack.RING?new double[]{4.5,8.4}:new double[]{radius})for(int i=0;i<16;i++){
-            double t=i*Math.PI/8;
-            double x=c.x+r*Math.cos(t),z=c.z+r*Math.sin(t);
-            if(SunArena.inside(kind(),new Vec3(x,SunArena.Y,z)))l.sendParticles(color(),x,SunArena.Y+.18,z,1,.04,.05,.04,0);
-        }
+        for(var cue:SunAttackPattern.warning(kind(),a,attackStage(),rayOrigin,strike,sequence))
+            BossParticles.emit(l,cue.safe()?BossParticles.Kind.NAMELESS_SAFE:edgeCue(),cue.at(),cue.tangent(),telegraphTicks());
+        var center=SunAttackPattern.impactCenter(kind(),a,rayOrigin,strike,sequence,attackStage());
+        if(SunArena.inside(kind(),center))BossParticles.emit(l,warningCue(),center,strike.subtract(rayOrigin),telegraphTicks());
     }
     static double horizontal(Vec3 a,Vec3 b){double x=a.x-b.x,z=a.z-b.z;return Math.sqrt(x*x+z*z);}
     /** Match the actual Skald water footprint; telegraph, submerged movement and eruption use the same center. */
@@ -201,43 +267,42 @@ public final class SunBoss extends Monster {
             net.minecraft.resources.Identifier.fromNamespaceAndPath("agartha","arena_hazard"));
 
     private void resolve(ServerLevel l,ServerPlayer p,Attack a){
-        if(!valid(p,kind()))return;
-        double r=horizontal(p.position(),strike);
-        boolean hit=false;float damage=phase()==3?11F:8F;
+        if(!valid(p,kind())||!SunArena.active(l,kind()))return;
+        boolean hit=SunAttackPattern.hits(kind(),a,attackStage(),rayOrigin,strike,sequence,p.position());
+        float damage=10F+2F*(phase()-1);
         switch(a){
-            case RAY->{hit=rayHits(rayOrigin,strike,p.position());damage+=2;}
-            case RING->{double d=horizontal(p.position(),rayOrigin);hit=d>=4.5&&d<=8.4;}
-            case SLAM->hit=r<=4.4;
-            case BURROW->{
-                Vec3 x=burrowTarget(strike);
-                if(SunArena.loaded(l,BlockPos.containing(x)))setPos(x.x,SunArena.Y,x.z);
-                hit=r<=3.6;
-            }
-            case BLIZZARD->{
-                hit=r<=6;
-                if(hit)p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,100,1));
-            }
-            case MIRROR->{
-                SunEcho.spawn(l,this,p);
-                if(r<=4)p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,80,0));
-            }
-            case NULL_FIELD->{
-                if(r<=5){
-                    p.addEffect(new MobEffectInstance(MobEffects.LEVITATION,28,0));
-                    p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,110,0));
-                    p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,70,0));hit=true;damage=5;
-                }
-            }
+            case RAY->damage+=2;
+            case BURROW->{Vec3 x=burrowTarget(strike);if(SunArena.loaded(l,BlockPos.containing(x)))setPos(x.x,SunArena.Y,x.z);damage+=2;}
+            case MIRROR->{SunEcho.spawn(l,this,p);if(hit&&!p.isCreative())p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,70,0));hit=false;}
+            case NULL_FIELD->{damage=7F+phase();}
+            case HELION_FLARE,SKALD_ICE_WALL,NAMELESS_ECLIPSE->damage-=2; // each pulse is avoidable independently
             default->{}
         }
-        // Ground hazards are avoided by leaving the telegraphed area. Rays remain directional.
-        if(hit && p.hurtServer(l,a==Attack.RAY ? damageSources().mobAttack(this)
-                : damageSources().source(ARENA_HAZARD,this),damage)){
-            double dx=p.getX()-getX(),dz=p.getZ()-getZ();
-            p.knockback(.7,-dx,-dz);
+        // Area hazards bypass the shield (move out); directional beam/scythe can be guarded if facing the boss.
+        boolean directional=a==Attack.RAY||a==Attack.NAMELESS_SCYTHE;
+        if(hit && p.hurtServer(l,directional?damageSources().mobAttack(this):damageSources().source(ARENA_HAZARD,this),damage)){
+            if(a==Attack.BLIZZARD||a==Attack.SKALD_ICE_WALL||a==Attack.SKALD_FROST_WAKE)
+                p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,a==Attack.BLIZZARD?70:36,0));
+            if(a==Attack.NULL_FIELD){
+                p.addEffect(new MobEffectInstance(MobEffects.LEVITATION,22,0));
+                p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING,85,0));
+                p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,45,0));
+            }else if(a==Attack.NAMELESS_ECLIPSE)p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,42,0));
+            // The follow-up is separately telegraphed; don't throw players halfway across the arena.
+            double dx=p.getX()-getX(),dz=p.getZ()-getZ();p.knockback(.6,-dx,-dz);
         }
-        l.sendParticles(color(),strike.x,SunArena.Y+.7,strike.z,22,1.3,.28,1.3,.025);
-        l.playSound(null,blockPosition(),a==Attack.MIRROR?SoundEvents.ILLUSIONER_MIRROR_MOVE:SoundEvents.IRON_GOLEM_ATTACK,SoundSource.HOSTILE,.9F,.8F);
+        var center=SunAttackPattern.impactCenter(kind(),a,rayOrigin,strike,sequence,attackStage());
+        if(SunArena.inside(kind(),center))BossParticles.emit(l,impactCue(),center.add(0,.35,0),strike.subtract(rayOrigin));
+        var marks=SunAttackPattern.warning(kind(),a,attackStage(),rayOrigin,strike,sequence);
+        for(int i=0;i<Math.min(8,marks.size());i++){
+            var cue=marks.get(i*marks.size()/Math.min(8,marks.size()));
+            if(!cue.safe())BossParticles.emit(l,impactCue(),cue.at(),cue.tangent());
+        }
+        l.playSound(null,blockPosition(),switch(kind()){
+            case HELION->SoundEvents.GENERIC_EXPLODE.value();
+            case SKALD->SoundEvents.GLASS_BREAK;
+            case NAMELESS->SoundEvents.ILLUSIONER_MIRROR_MOVE;
+        },SoundSource.HOSTILE,1F,.82F+.08F*attackStage());
     }
     /** Only the challenger, only the real node block and phase 3, once per distinct node/window. */
     public boolean align(ServerPlayer p,int i){
@@ -266,19 +331,31 @@ public final class SunBoss extends Monster {
             return false;
         }
         if(kind()==Kind.HELION&&phase()==2&&attack()!=Attack.IDLE)damage*=.55F;
-        // A large attack cannot skip the final puzzle. Advancement to the threshold occurs on the next tick.
-        if(phase()<3)damage=Math.min(damage,Math.max(1,getHealth()-getMaxHealth()*.29F));
+        if(kind()==Kind.SKALD&&(attack()==Attack.SKALD_ICE_WALL||attack()==Attack.SKALD_FROST_WAKE))damage*=.70F;
+        if(kind()==Kind.NAMELESS&&phase()>=2&&SunEcho.shielding(l,this))damage*=.55F;
+        // A large attack cannot skip any phase. The next tick changes phase and cancels the previous telegraph.
+        if(phase()<3){float threshold=getMaxHealth()*(phase()==1?.65F:.29F);damage=Math.min(damage,Math.max(1F,getHealth()-threshold));}
         return super.hurtServer(l,source,Math.clamp(damage,0F,28F));
     }
     @Override public void die(DamageSource source){
         if(!rewarded&&encounterActive()&&source.getEntity() instanceof ServerPlayer p&&owner!=null&&owner.equals(p.getUUID())
             &&valid(p,kind())&&phase()==3){rewarded=true;SunProgress.victory(p,kind());}
+        if(level() instanceof ServerLevel l){
+            if(kind()==Kind.NAMELESS)SunEcho.cleanup(l,this);
+            if(rewarded){
+                // Defeat cue is cosmetic and cannot damage or create an extra reward.
+                for(int i=0;i<8;i++){double a=i*Math.PI/4;var d=new Vec3(Math.cos(a),0,Math.sin(a));
+                    BossParticles.emit(l,impactCue(),position().add(d.scale(2.4)).add(0,1.1,0),d);}
+                l.playSound(null,blockPosition(),SoundEvents.BEACON_DEACTIVATE,SoundSource.HOSTILE,1.3F,.7F);
+            }
+        }
         hideBar();super.die(source);
     }
+    private static boolean finite(Vec3 v){return Double.isFinite(v.x)&&Double.isFinite(v.y)&&Double.isFinite(v.z);}
     @Override protected void addAdditionalSaveData(ValueOutput out){
         super.addAdditionalSaveData(out);out.storeNullable("sun_owner",UUIDUtil.CODEC,owner);
         out.putBoolean("sun_started",started);out.putBoolean("sun_rewarded",rewarded);
-        out.putInt("sun_phase",phase());out.putInt("sun_attack",attack().ordinal());out.putInt("sun_timer",telegraphTicks());
+        out.putInt("sun_phase",phase());out.putInt("sun_attack",attack().ordinal());out.putInt("sun_timer",telegraphTicks());out.putInt("sun_attack_stage",attackStage());
         out.putInt("sun_nodes",nodeMask());out.putInt("sun_open",openTicks);
         out.putInt("sun_sequence",sequence);out.putInt("sun_rest",rest);out.putInt("sun_idle",idle);
         out.store("sun_strike",Vec3.CODEC,strike);out.store("sun_ray_origin",Vec3.CODEC,rayOrigin);
@@ -288,11 +365,19 @@ public final class SunBoss extends Monster {
         started=in.getBooleanOr("sun_started",false)&&owner!=null;rewarded=in.getBooleanOr("sun_rewarded",false);
         entityData.set(PHASE,Math.clamp(in.getIntOr("sun_phase",1),1,3));
         entityData.set(ATTACK,Math.clamp(in.getIntOr("sun_attack",0),0,Attack.values().length-1));
-        entityData.set(TIMER,Math.clamp(in.getIntOr("sun_timer",0),0,35));entityData.set(NODES,in.getIntOr("sun_nodes",0)&7);
+        entityData.set(ATTACK_STAGE,Math.clamp(in.getIntOr("sun_attack_stage",0),0,SunAttackPattern.stages(attack())-1));
+        // A reloaded windup always visibly warns again for a full stage before it can hit.
+        int timer=Math.clamp(in.getIntOr("sun_timer",0),0,60);
+        entityData.set(TIMER,attack()==Attack.IDLE?0:Math.max(timer,SunAttackPattern.warningTicks(attack(),phase(),attackStage())));
+        entityData.set(NODES,in.getIntOr("sun_nodes",0)&7);
         openTicks=Math.clamp(in.getIntOr("sun_open",0),0,180);entityData.set(CORE,openTicks>0);
         sequence=Math.max(0,in.getIntOr("sun_sequence",0));rest=Math.clamp(in.getIntOr("sun_rest",35),0,60);
         idle=Math.clamp(in.getIntOr("sun_idle",0),0,599);
         strike=in.read("sun_strike",Vec3.CODEC).orElse(Vec3.ZERO);rayOrigin=in.read("sun_ray_origin",Vec3.CODEC).orElse(Vec3.ZERO);
+        if(!finite(strike)||!finite(rayOrigin)||!SunArena.inside(kind(),strike)||!SunArena.inside(kind(),rayOrigin)){
+            entityData.set(ATTACK,0);entityData.set(TIMER,0);entityData.set(ATTACK_STAGE,0);rest=Math.max(rest,32);
+            strike=position();rayOrigin=position();
+        }
         if(kind()==Kind.SKALD&&attack()==Attack.BURROW)strike=burrowTarget(strike);
         setPersistenceRequired();
     }

@@ -173,6 +173,8 @@ public final class AgarthaGear {
     }
 
     public static void register(IEventBus modBus){
+        PolarSpearVisuals.register(modBus);
+        com.agartha.particle.CombatParticles.register(modBus);
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(AgarthaGear::addToCreativeTab);

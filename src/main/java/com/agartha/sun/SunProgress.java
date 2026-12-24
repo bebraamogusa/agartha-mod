@@ -27,6 +27,14 @@ public final class SunProgress {
     public static boolean ready(ServerPlayer p,SunBoss.Kind k){
         return p.level().getServer().overworld().getGameTime()>=p.getPersistentData().getLongOr(cooldownKey(k),0);
     }
+    /** Display only. The existing ready() comparison is authoritative; never write the saved timer here. */
+    static long rematchWaitSeconds(ServerPlayer p,SunBoss.Kind k){
+        long now=p.level().getServer().overworld().getGameTime();
+        long deadline=p.getPersistentData().getLongOr(cooldownKey(k),0);
+        if(deadline<=now)return 0;
+        long left=deadline-now;
+        return left>0?1+(left-1)/20:Long.MAX_VALUE/20; // ceil to seconds, overflow-safe presentation
+    }
     private static String cooldownKey(SunBoss.Kind k){return "sun_rematch_"+k.name().toLowerCase(java.util.Locale.ROOT);}
     static void eclipseDefended(ServerPlayer p){
         if(lowerComplete(p)&&mark(p,ECLIPSE)){

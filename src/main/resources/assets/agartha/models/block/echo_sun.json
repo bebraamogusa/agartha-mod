@@ -1,0 +1,7 @@
+{
+  "parent": "agartha:block/echo_socket",
+  "textures": {
+    "panel": "agartha:block/sun_mosaic",
+    "rim": "agartha:block/bronze_pillar_side"
+  }
+}

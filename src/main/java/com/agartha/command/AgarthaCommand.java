@@ -14,13 +14,17 @@ public final class AgarthaCommand {
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(
             Commands.literal("agartha")
+                .then(Commands.literal("echo").executes(context ->
+                    com.agartha.exploration.EchoStations.notes(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("quests").executes(context -> {
                     ServerPlayer player=context.getSource().getPlayerOrException();
                     int result=com.agartha.worldgen.Hearth.journal(player);
                     if(com.agartha.lower.LowerQuest.oldComplete(player)&&!com.agartha.lower.LowerQuest.allComplete(player)) com.agartha.lower.LowerQuest.journal(player);
                     if(com.agartha.lower.LowerQuest.allComplete(player)) com.agartha.sun.SunRuntime.status(player);
+                    com.agartha.worldgen.ExpeditionJournal.hint(player);
                     return result;
                 }))
+                .then(Commands.literal("supplies").executes(context -> com.agartha.lower.LowerQuest.supplyGuide(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("lower").executes(context -> com.agartha.lower.LowerQuest.journal(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("lower_enter").executes(context -> com.agartha.lower.LowerAgartha.enter(context.getSource().getPlayerOrException()) ? 1 : 0))
                 .then(Commands.literal("lower_exit").executes(context -> com.agartha.lower.LowerAgartha.exit(context.getSource().getPlayerOrException()) ? 1 : 0))
@@ -52,6 +56,8 @@ public final class AgarthaCommand {
                     .then(Commands.literal("city").executes(context ->
                         com.agartha.worldgen.FrontierGuide.point(context.getSource().getPlayerOrException(),com.agartha.worldgen.FrontierGuide.Destination.CITY)))
                 )
+                .then(Commands.literal("expedition").executes(context ->
+                    com.agartha.worldgen.ExpeditionJournal.read(context.getSource().getPlayerOrException())))
                 .then(Commands.literal("archive").executes(context ->
                     com.agartha.worldgen.Archive.read(context.getSource().getPlayerOrException())))
                 .then(

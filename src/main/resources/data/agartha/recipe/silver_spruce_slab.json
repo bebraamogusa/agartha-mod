@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "agartha:silver_spruce_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "agartha:silver_spruce_slab",
+    "count": 6
+  }
+}

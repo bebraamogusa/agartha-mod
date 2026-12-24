@@ -166,3 +166,19 @@ Desktop.ini
 **/brand_references/
 **/reference_photos/
 *.bbmodel
+
+# Local integration harness and screenshots are retained privately until curated.
+/qa-dev/
+/qa11-visual/
+/private100/
+/docs/AGARTHA-PROGRESS-*.md
+# Reviewed player-facing guides for the new expedition systems.
+!/docs/echo-stations.md
+!/docs/expedition-journal.md
+
+!/docs/RELEASE-1.1-development.md
+
+!/docs/quest-service-route.md
+!/docs/RELEASE-1.0.0-rc.3-dev.md
+
+!/docs/ART-PIPELINE.md

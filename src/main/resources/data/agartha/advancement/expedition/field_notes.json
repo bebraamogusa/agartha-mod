@@ -1,0 +1,50 @@
+{
+  "display": {
+    "icon": {
+      "id": "minecraft:written_book"
+    },
+    "title": {
+      "translate": "expedition.agartha.title"
+    },
+    "description": {
+      "translate": "expedition.agartha.description"
+    },
+    "announce_to_chat": false,
+    "frame": "goal"
+  },
+  "criteria": {
+    "silver_forest": {
+      "trigger": "minecraft:impossible"
+    },
+    "crystal_caves": {
+      "trigger": "minecraft:impossible"
+    },
+    "frozen_lake": {
+      "trigger": "minecraft:impossible"
+    },
+    "solar_fields": {
+      "trigger": "minecraft:impossible"
+    },
+    "floating_islands": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "silver_forest"
+    ],
+    [
+      "crystal_caves"
+    ],
+    [
+      "frozen_lake"
+    ],
+    [
+      "solar_fields"
+    ],
+    [
+      "floating_islands"
+    ]
+  ],
+  "parent": "agartha:archive/root"
+}

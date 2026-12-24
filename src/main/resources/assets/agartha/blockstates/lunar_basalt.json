@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "agartha:block/lunar_basalt",
+        "weight": 3
+      },
+      {
+        "model": "agartha:block/lunar_basalt_b",
+        "weight": 2
+      },
+      {
+        "model": "agartha:block/lunar_basalt_c",
+        "weight": 2
+      }
+    ]
+  }
+}

@@ -25,8 +25,8 @@
     "lava": "minecraft:zero",
     "preliminary_surface_level": "agartha:frontier_height",
     "ridges": "agartha:mountain",
-    "temperature": "minecraft:zero",
-    "vegetation": "minecraft:zero",
+    "temperature": "agartha:wilderness_climate_a",
+    "vegetation": "agartha:wilderness_climate_b",
     "vein_gap": "minecraft:zero",
     "vein_ridged": "minecraft:zero",
     "vein_toggle": "minecraft:zero"

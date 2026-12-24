@@ -11,7 +11,8 @@
           "crystal_caves": "agartha:crystal_caves",
           "frozen_lake": "agartha:frozen_lake",
           "solar_fields": "agartha:solar_fields",
-          "floating_islands": "agartha:floating_islands"
+          "floating_islands": "agartha:floating_islands",
+          "wilderness": true
         },
         "settings": "agartha:frontier"
       }

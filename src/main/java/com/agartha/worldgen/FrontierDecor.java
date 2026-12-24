@@ -50,9 +50,10 @@ public final class FrontierDecor extends Feature<NoneFeatureConfiguration> {
         int x=chunkX*16+8,z=chunkZ*16+8;
         FrontierRegion region=FrontierRegion.at(x,z);
         if(region==FrontierRegion.CITY||reserved(x,z))return false;
-        if(region==FrontierRegion.FLOATING_ISLANDS){
-            // Actual island-center lattice, not arbitrary airborne decorations.
-            return Math.floorMod(chunkX,8)==0&&Math.floorMod(chunkZ-80,9)==0;
+        if(FrontierWilderness.influence(x,z)==0&&region==FrontierRegion.FLOATING_ISLANDS){
+            // Preserve the verified remote beacon; the only other fixed island
+            // (the tether) is reserved. New wilderness islands have no lattice.
+            return chunkX==8&&chunkZ==89;
         }
         int gx=Math.floorDiv(chunkX,4),gz=Math.floorDiv(chunkZ,4);
         for(int[] at:SCENIC_CHUNKS){
@@ -65,9 +66,10 @@ public final class FrontierDecor extends Feature<NoneFeatureConfiguration> {
             ||!(context.chunkGenerator() instanceof NoiseBasedChunkGenerator noise)||!noise.stable(FRONTIER))return false;
         int cx=context.origin().getX()>>4,cz=context.origin().getZ()>>4;
         long seed=context.level().getSeed();
-        if(!selected(seed,cx,cz))return false;
+        if(!selected(seed,cx,cz)||WildDiscoveries.surveyCandidate(seed,cx,cz))return false;
         FrontierSlice slice=new FrontierSlice(context.level(),context.origin());
-        FrontierRegion region=FrontierRegion.at(slice.minX+8,slice.minZ+8);
+        FrontierRegion region=actualRegion(slice,slice.minX+8,slice.minZ+8);
+        if(region==FrontierRegion.CITY)return false;
         long h=key(seed,cx,cz);
         // Bounded 5 candidates favor the open center between the existing grove's four trees.
         for(int i=0;i<TRY.length;i++){
@@ -91,13 +93,18 @@ public final class FrontierDecor extends Feature<NoneFeatureConfiguration> {
         return false;
     }
 
+    private static FrontierRegion actualRegion(FrontierSlice slice,int x,int z){
+        if(FrontierWilderness.influence(x,z)==0)return FrontierRegion.at(x,z);
+        return FrontierRegion.fromBiome(slice.level.getBiome(new BlockPos(x,96,z)));
+    }
+
     private static final class Plan {
         final FrontierSlice slice;final FrontierRegion region;
         final Map<BlockPos,BlockState> cells=new LinkedHashMap<>();
         Plan(FrontierSlice slice,FrontierRegion region){this.slice=slice;this.region=region;}
         boolean put(BlockPos p,BlockState b){
             int x=p.getX(),z=p.getZ();
-            if(!slice.inside(p)||FrontierRegion.at(x,z)!=region||reserved(x,z)
+            if(!slice.inside(p)||actualRegion(slice,x,z)!=region||reserved(x,z)
                 ||!FrontierSlice.clear(slice.state(p))||cells.size()>=144)return false;
             cells.put(p,b);return true;
         }
@@ -149,10 +156,10 @@ public final class FrontierDecor extends Feature<NoneFeatureConfiguration> {
         if(a==null||b==null||Math.abs(a.getY()-b.getY())>2||Math.abs(a.getY()-f.getY())>2||Math.abs(b.getY()-f.getY())>2)return false;
         int spring=Math.max(f.getY(),Math.max(a.getY(),b.getY()))+3;
         for(BlockPos foot:new BlockPos[]{a,b})for(int y=foot.getY();y<=spring;y++)
-            if(!p.put(foot.above(y-foot.getY()),y==foot.getY()?Blocks.PACKED_ICE.defaultBlockState():eternal()))return false;
+            if(!p.put(foot.above(y-foot.getY()),y==foot.getY()?DecorBlocks.FROSTED_MARBLE.full().get().defaultBlockState():eternal()))return false;
         for(int sign:new int[]{-1,1})for(int distance=3;distance>=1;distance--){
             int y=spring+3-distance;
-            if(!p.put(rib(f,sign*distance,y,alongX),Blocks.BLUE_ICE.defaultBlockState())
+            if(!p.put(rib(f,sign*distance,y,alongX),AgarthaBlocks.POLAR_GLASS.get().defaultBlockState())
                 ||!p.put(rib(f,sign*distance,y+1,alongX),eternal()))return false;
         }
         return p.put(rib(f,0,spring+3,alongX),DecorBlocks.MOON_MOSAIC.get().defaultBlockState())
@@ -163,10 +170,10 @@ public final class FrontierDecor extends Feature<NoneFeatureConfiguration> {
         if(arc(p,f,alongX))return true;
         p.cells.clear();
         // On rough slopes choose a small rooted ice-spire group rather than levelling/carving terrain.
-        if(!p.tower(f,Blocks.PACKED_ICE.defaultBlockState(),eternal(),Blocks.BLUE_ICE.defaultBlockState(),
+        if(!p.tower(f,DecorBlocks.FROSTED_MARBLE.full().get().defaultBlockState(),eternal(),AgarthaBlocks.POLAR_GLASS.get().defaultBlockState(),
             DecorBlocks.MOON_MOSAIC.get().defaultBlockState(),eternal()))return false;
-        p.optionalTower(p.at(f,-2,-1),Blocks.PACKED_ICE.defaultBlockState(),eternal(),Blocks.BLUE_ICE.defaultBlockState());
-        p.optionalTower(p.at(f,2,1),Blocks.PACKED_ICE.defaultBlockState(),eternal());
+        p.optionalTower(p.at(f,-2,-1),DecorBlocks.FROSTED_MARBLE.full().get().defaultBlockState(),eternal(),AgarthaBlocks.POLAR_GLASS.get().defaultBlockState());
+        p.optionalTower(p.at(f,2,1),DecorBlocks.FROSTED_MARBLE.full().get().defaultBlockState(),eternal());
         return true;
     }
     private static boolean solar(Plan p,BlockPos f){

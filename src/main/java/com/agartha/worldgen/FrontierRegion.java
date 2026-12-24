@@ -1,5 +1,8 @@
 package com.agartha.worldgen;
 
+import net.minecraft.core.Holder;
+import net.minecraft.world.level.biome.Biome;
+
 /** Coordinate contract shared by biome selection, terrain and bounded features. */
 public enum FrontierRegion {
     CITY, SILVER_FOREST, CRYSTAL_CAVES, FROZEN_LAKE, SOLAR_FIELDS, FLOATING_ISLANDS;
@@ -12,6 +15,24 @@ public enum FrontierRegion {
         if (z>=1152 && z>ax) return FLOATING_ISLANDS;
         if (ax>=az) return x>=0 ? SILVER_FOREST : CRYSTAL_CAVES;
         return z>=0 ? SOLAR_FIELDS : FROZEN_LAKE;
+    }
+
+    /** Runtime/generation biome lookup for the seeded wilderness, including old chunks.
+     * Coordinate at() deliberately remains the legacy anchor contract. */
+    public static FrontierRegion fromBiome(Holder<Biome> holder){
+        var key=holder.unwrapKey().orElse(null);
+        if(key==null)return CITY;
+        var id=key.identifier();
+        if(!id.getNamespace().equals("agartha"))return CITY;
+        // Avoid allocating a namespace:path string on every feature/block sample.
+        return switch(id.getPath()) {
+            case "silver_forest" -> SILVER_FOREST;
+            case "crystal_caves" -> CRYSTAL_CAVES;
+            case "frozen_lake" -> FROZEN_LAKE;
+            case "solar_fields" -> SOLAR_FIELDS;
+            case "floating_islands" -> FLOATING_ISLANDS;
+            default -> CITY;
+        };
     }
 
     /** Narrow, unobstructed marked lane; the old ring itself is never flattened. */

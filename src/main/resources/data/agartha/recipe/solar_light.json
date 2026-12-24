@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "agartha:solar_marble_tiles",
+    "agartha:solar_marble_tiles",
+    "agartha:solar_marble_tiles",
+    "agartha:solar_marble_tiles",
+    "agartha:raw_solarite"
+  ],
+  "result": {
+    "id": "agartha:solar_light",
+    "count": 4
+  }
+}

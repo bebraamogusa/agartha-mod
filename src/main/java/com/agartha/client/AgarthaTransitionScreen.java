@@ -183,17 +183,22 @@ public final class AgarthaTransitionScreen extends LevelLoadingScreen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        float time = (float)elapsed();
-        float fade = arrived == 0 ? 1 : strength();
-        float frost = smooth(time / 0.35F) * fade;
-        float show = smooth((time - 0.30F) / 0.62F) * fade;
+        float time=(float)elapsed();
+        // Keep the real transfer/arrival timeline. Fade live terrain to opaque ink before showing
+        // artwork, then fade artwork to ink before revealing the actual destination.
+        float entryTime=arrived==0?time:(arrived-started)/1000F;
+        float release=arrived==0?0F:Math.clamp((Util.getMillis()-arrived)/650F,0F,1F);
+        float matte=smooth(entryTime/.30F)*(1F-smooth((release-.56F)/.44F));
+        float show=smooth((entryTime-.30F)/.62F)*(1F-smooth(release/.55F));
+        float frost=smooth(entryTime/.35F)*(1F-show*.7F)*(1F-smooth((release-.56F)/.44F));
+        float titleAlpha=Math.max(show,matte*.9F);
         boolean home = origin.equals(AgarthaTeleport.AGARTHA_LEVEL);
         int edge = home ? 0xFFEAC8 : 0xB1E2ED;
         if(width<=0 || height<=0)return;
-        // First gently darken the actual level; the cinematic illustration fades in, not a flash.
-        graphics.fillGradient(0,0,width,height,color(0x102436,show*.84F),color(0x091725,show*.84F));
-        graphics.fillGradient(0,0,width,height/4,color(edge,frost*.27F),color(edge,0));
-        graphics.fillGradient(0,height*3/4,width,height,color(edge,0),color(edge,frost*.21F));
+        // Opaque matte at every nonzero artwork frame. No forest/can ghosting through the scene.
+        graphics.fill(0,0,width,height,color(0x091725,matte));
+        graphics.fillGradient(0,0,width,height/4,color(edge,frost*.16F),color(edge,0));
+        graphics.fillGradient(0,height*3/4,width,height,color(edge,0),color(edge,frost*.13F));
 
         // Aspect-cover crop: no distorted architecture, black bars, or UVs outside the source.
         // Centre framing preserves the inner sun/sanctuary and return gate on atypical displays.
@@ -216,17 +221,17 @@ public final class AgarthaTransitionScreen extends LevelLoadingScreen {
                 0,0,sx,sy,width,height,srcWidth,srcHeight,ART_WIDTH,ART_HEIGHT,rgba);
         }
         // Localized status never baked into the artwork. No fictional percentage or timer.
-        int titleY=Math.max(2,height-Math.max(24,Math.min(46,height/7)));
-        graphics.fillGradient(0,Math.max(0,titleY-20),width,height,color(0x07121F,0),color(0x07121F,show*.84F));
+        int titleY=Math.max(2,height-Math.max(34,Math.min(58,height/6)));
+        graphics.fillGradient(0,Math.max(0,titleY-22),width,height,color(0x07121F,0),color(0x07121F,titleAlpha*.90F));
         int available=Math.max(1,width-18);
         centered(graphics,home?"transition.agartha.home":"transition.agartha.title",
-            titleY,available,color(0xFFF5DC,show));
-        if(time>1.8F && titleY+19<height)centered(graphics,"transition.agartha.wait",
-            titleY+15,available,color(0xDEEFF3,show*smooth((time-1.8F)/.4F)));
+            titleY,available,color(0xFFF5DC,titleAlpha),1.4F);
+        if(time>1.8F && titleY+24<height)centered(graphics,"transition.agartha.wait",
+            titleY+18,available,color(0xDEEFF3,titleAlpha*smooth((time-1.8F)/.4F)),1F);
     }
-    private void centered(GuiGraphicsExtractor graphics, String key, int y, int availableWidth, int color) {
+    private void centered(GuiGraphicsExtractor graphics, String key, int y, int availableWidth, int color,float desiredScale) {
         Component text = Component.translatable(key);
-        float scale = Math.min(1.0F, availableWidth / (float)Math.max(1, font.width(text)));
+        float scale = Math.min(desiredScale, availableWidth / (float)Math.max(1, font.width(text)));
         graphics.pose().pushMatrix();
         graphics.pose().translate(width / 2.0F, y);
         graphics.pose().scale(scale, scale);

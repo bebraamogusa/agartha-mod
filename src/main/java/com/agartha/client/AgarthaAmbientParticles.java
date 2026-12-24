@@ -76,7 +76,10 @@ public final class AgarthaAmbientParticles {
         int budget=AgarthaParticles.spawnBudget(mc.options.particles().get(),player.tickCount);
         if(budget==0)return;
         final boolean lower=level.dimension().equals(LowerAgartha.LOWER_LEVEL);
-        FrontierRegion region=FrontierRegion.at(player.getBlockX(),player.getBlockZ());
+        // A stored (possibly legacy) chunk biome is the authority for local
+        // ambience, not the old cardinal coordinate wedge.
+        if(level.getChunkSource().getChunk(player.getBlockX()>>4,player.getBlockZ()>>4,ChunkStatus.FULL,false)==null)return;
+        FrontierRegion region=lower?FrontierRegion.CITY:FrontierRegion.fromBiome(level.getBiome(player.blockPosition()));
         RandomSource random=level.getRandom();
         // Cave particles are sampled closer to the path so narrow chambers still reveal them.
         boolean enclosed=lower||region==FrontierRegion.CRYSTAL_CAVES;

@@ -38,6 +38,9 @@ public final class FrontierFeatures {
     public static final Supplier<Feature<NoneFeatureConfiguration>> FRONTIER_TRAIL=add("frontier_trail",Kind.TRAIL);
     public static final Supplier<Feature<NoneFeatureConfiguration>> FRONTIER_DECOR=FEATURES.register("frontier_decor",FrontierDecor::new);
 
+    public static final Supplier<Feature<NoneFeatureConfiguration>> WILD_DISCOVERIES=FEATURES.register("wild_discoveries",WildDiscoveries::new);
+    public static final Supplier<Feature<NoneFeatureConfiguration>> WILD_FAUNA=FEATURES.register("wild_fauna",com.agartha.ecosystem.WildFauna::new);
+
     public static void register(IEventBus bus){FEATURES.register(bus);}
 
     private static final class SliceFeature extends Feature<NoneFeatureConfiguration> {
@@ -49,7 +52,13 @@ public final class FrontierFeatures {
             if((kind==Kind.CAVE||kind==Kind.LAKE||kind==Kind.ISLAND)
                 && (!(context.chunkGenerator() instanceof NoiseBasedChunkGenerator noise)||!noise.stable(FRONTIER_SETTINGS))) return false;
             FrontierSlice slice=new FrontierSlice(context.level(),context.origin());
-            if(kind.region!=null && FrontierRegion.at(slice.minX+8,slice.minZ+8)!=kind.region) return false;
+            if(kind.region!=null){
+                int x=slice.minX+8,z=slice.minZ+8;
+                FrontierRegion actual=Math.max(Math.abs((long)x),Math.abs((long)z))<=1024
+                    ? FrontierRegion.at(x,z)
+                    : FrontierRegion.fromBiome(context.level().getBiome(new net.minecraft.core.BlockPos(x,96,z)));
+                if(actual!=kind.region)return false;
+            }
             return switch(kind){
                 case FOREST -> FrontierForest.place(slice,context.random());
                 case CAVE -> FrontierCave.place(slice,context.random());

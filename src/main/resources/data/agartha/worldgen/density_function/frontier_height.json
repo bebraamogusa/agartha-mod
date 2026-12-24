@@ -2,6 +2,11 @@
   "type": "minecraft:cache_2d",
   "argument": {
     "type": "agartha:frontier_height",
-    "input": "agartha:base_height"
+    "input": "agartha:base_height",
+    "wilderness": true,
+    "climate_a": "agartha:wilderness_climate_a",
+    "climate_b": "agartha:wilderness_climate_b",
+    "relief": "agartha:wilderness_relief",
+    "micro": "agartha:detail"
   }
 }

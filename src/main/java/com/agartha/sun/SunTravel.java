@@ -118,7 +118,7 @@ final class SunTravel {
             if(ok){
                 p.setDeltaMovement(Vec3.ZERO);p.resetFallDistance();
                 if(j.enter)p.getPersistentData().put(ORIGIN,j.origin);
-                else p.getPersistentData().remove(ORIGIN);
+                else {p.getPersistentData().remove(ORIGIN);SunBoss.clearBar(p);}
             }
             finish(j,p,ok);
             }catch(RuntimeException ex){LOG.warn("Solar passage failed",ex);finish(j,p,false);}
@@ -130,5 +130,5 @@ final class SunTravel {
         AABB box=new AABB(b.getX()+.5-w,b.getY(),b.getZ()+.5-w,b.getX()+.5+w,b.getY()+Math.max(1.8,p.getBbHeight()),b.getZ()+.5+w);
         return SunArena.loadedBox(l,box)&&l.noCollision(p,box)&&!l.containsAnyLiquid(box);
     }
-    static void stopping(ServerStoppingEvent e){for(Journey j:PENDING.values().toArray(Journey[]::new))finish(j,null,false);}
+    static void stopping(ServerStoppingEvent e){for(Journey j:PENDING.values().toArray(Journey[]::new))finish(j,null,false);SunBoss.clearBarsOnStop();}
 }

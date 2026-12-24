@@ -42,7 +42,7 @@ public final class CityPiece extends StructurePiece {
     public CityPiece(BoundingBox box) {
         super(AgarthaWorldgen.CITY_PIECE.get(), 0, box);
         setOrientation(null);
-        this.paletteVersion = 1;
+        this.paletteVersion = 2;
     }
 
     public CityPiece(CompoundTag tag) {
@@ -59,7 +59,7 @@ public final class CityPiece extends StructurePiece {
     public void postProcess(WorldGenLevel level, StructureManager manager, ChunkGenerator generator, RandomSource random,
                             BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
         if (redundantOverlap(manager, chunkPos)) return;
-        Column column = new Column(level, chunkBB, paletteVersion == 1);
+        Column column = new Column(level, chunkBB, paletteVersion);
         int minX = Math.max(chunkBB.minX(), boundingBox.minX());
         int maxX = Math.min(chunkBB.maxX(), boundingBox.maxX());
         int minZ = Math.max(chunkBB.minZ(), boundingBox.minZ());
@@ -89,8 +89,8 @@ public final class CityPiece extends StructurePiece {
                 if (!occupied && !Homes.column(column,x,z) && !Dawn.street(column,x,z) && !WinterQuarter.pavilion(column,x,z)) WinterQuarter.landscape(column,x,z);
             }
         }
-        Garden.generate(level, chunkBB);
-        Archive.generate(level, chunkBB);
+        Garden.generate(level, chunkBB, paletteVersion == 2);
+        Archive.generate(level, chunkBB, paletteVersion == 2);
         WinterQuarter.settle(level, chunkBB);
         for (Zig zig : Citadel.ZIGGURATS) {
             int roomR = zig.roomR(0);
@@ -106,19 +106,25 @@ public final class CityPiece extends StructurePiece {
     // Use only starts already required for this generation pass. Never suppress
     // a lone writer, an older palette or a custom/partial structure.
     private boolean redundantOverlap(StructureManager manager, ChunkPos pos) {
-        if (Math.abs(pos.z()) != 8 || paletteVersion != 1 || !BOX.equals(boundingBox)) return false;
+        if (Math.abs(pos.z()) != 8 || paletteVersion < 0 || paletteVersion > 2 || !BOX.equals(boundingBox)) return false;
         var starts = manager.startsForStructure(pos, structure -> structure instanceof CityStructure);
         if (starts.size() != 2) return false;
-        boolean origin = false, secondary = false;
+        CityPiece origin = null, secondary = null;
         for (var start : starts) {
             var pieces = start.getPieces();
             if (start.getChunkPos().x() != 0 || pieces.size() != 1 ||
-                !(pieces.getFirst() instanceof CityPiece other) || other.paletteVersion != 1 ||
-                !BOX.equals(other.getBoundingBox())) return false;
-            if (start.getChunkPos().z() == 0 && other != this) origin = true;
-            if (start.getChunkPos().z() == 2 * pos.z() && other == this) secondary = true;
+                !(pieces.getFirst() instanceof CityPiece other) || other.paletteVersion < 0 ||
+                other.paletteVersion > 2 || !BOX.equals(other.getBoundingBox())) return false;
+            if (start.getChunkPos().z() == 0) origin = other;
+            if (start.getChunkPos().z() == 2 * pos.z()) secondary = other;
         }
-        return origin && secondary;
+        if(origin==null||secondary==null||(this!=origin&&this!=secondary))return false;
+        if(origin.paletteVersion!=secondary.paletteVersion){
+            // Preserve an old piece's materials in a mixed fresh overlap chunk.
+            // The preexisting v0/v1 combination still behaves exactly as before.
+            return paletteVersion==2;
+        }
+        return paletteVersion>=1&&this==secondary;
     }
 
     private void chest(WorldGenLevel level, BoundingBox clip, BlockPos pos, ResourceKey<LootTable> loot) {
@@ -139,19 +145,19 @@ public final class CityPiece extends StructurePiece {
     public static final class Column {
         private final WorldGenLevel level;
         private final BoundingBox clip;
-        private final boolean modernPalette;
+        private final int paletteVersion;
         private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         private int x;
         private int z;
 
-        private Column(WorldGenLevel level, BoundingBox clip, boolean modernPalette) {
+        private Column(WorldGenLevel level, BoundingBox clip, int paletteVersion) {
             this.level = level;
             this.clip = clip;
-            this.modernPalette = modernPalette;
+            this.paletteVersion = paletteVersion;
         }
 
         boolean modernPalette() {
-            return modernPalette;
+            return paletteVersion >= 1;
         }
 
         void at(int x, int z) {
@@ -160,6 +166,12 @@ public final class CityPiece extends StructurePiece {
         }
 
         void set(int y, BlockState state) {
+            pos.set(x,y,z);
+            if(clip.isInside(pos))level.setBlock(pos,paletteVersion==2?CityMaterials.architectural(state,x,y,z):state,2);
+        }
+
+        /** Unworked snow and terrain-shaped reflecting pools are not construction. */
+        void setNatural(int y, BlockState state) {
             pos.set(x, y, z);
             if (clip.isInside(pos)) {
                 level.setBlock(pos, state, 2);

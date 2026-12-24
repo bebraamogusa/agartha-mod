@@ -1,5 +1,7 @@
 package com.agartha.worldgen;
 
+import com.agartha.registry.DecorBlocks;
+import com.agartha.registry.AgarthaBlocks;
 import com.agartha.teleport.AgarthaTeleport;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -29,7 +31,9 @@ public final class Archive {
 
     private Archive() {}
 
-    static void generate(WorldGenLevel level, BoundingBox clip) {
+    static void generate(WorldGenLevel level, BoundingBox clip) { generate(level,clip,false); }
+
+    static void generate(WorldGenLevel level, BoundingBox clip, boolean cultural) {
         for (var node : NODES) {
             var p = node.screen();
             if (!clip.isInside(p)) continue;
@@ -40,12 +44,13 @@ public final class Archive {
                 // Aerial and instrument rack at the south lookout, all within the same chunk.
                 for (int dx : new int[]{-1,1}) {
                     for (int h = -1; h <= 3; h++) {
-                        var block = h == -1 ? Blocks.DEEPSLATE_TILES :
-                            h == 3 ? Blocks.OCHRE_FROGLIGHT : Blocks.COPPER_GRATE;
+                        var block = h == -1 ? (cultural?DecorBlocks.DEEP_BRICKS.full().get():Blocks.DEEPSLATE_TILES) :
+                            h == 3 ? (cultural?DecorBlocks.SOLAR_LIGHT.get():Blocks.OCHRE_FROGLIGHT) :
+                                (cultural?DecorBlocks.BRONZE_GRILLE.get():Blocks.COPPER_GRATE);
                         level.setBlock(p.offset(dx,h,0), block.defaultBlockState(), 2);
                     }
                 }
-                level.setBlock(p.above(2), Blocks.AMETHYST_BLOCK.defaultBlockState(), 2);
+                level.setBlock(p.above(2), (cultural?AgarthaBlocks.AURORITE.get():Blocks.AMETHYST_BLOCK).defaultBlockState(), 2);
                 level.setBlock(p.above(3), Blocks.END_ROD.defaultBlockState(), 2);
             }
         }

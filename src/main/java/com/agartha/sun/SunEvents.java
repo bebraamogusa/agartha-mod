@@ -1,5 +1,6 @@
 package com.agartha.sun;
 
+import com.agartha.registry.DecorBlocks;
 import com.agartha.ecosystem.AgarthaFauna;
 import com.agartha.energy.AgarthaMachines;
 import com.agartha.lower.LowerAgartha;
@@ -80,13 +81,28 @@ public final class SunEvents {
         if(active==Event.POLAR_STORM){
             if(l.canSeeSky(p.blockPosition().above())){
                 p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,65,0,false,false,true));
-                l.sendParticles(p,ParticleTypes.SNOWFLAKE,false,false,p.getX(),p.getY()+2,p.getZ(),16,2,1.2,2,.025);
+                // Cosmetic burst only: do not spawn the opaque vanilla flake directly on the camera.
+                // Four small clusters 6 blocks away, rotating slowly without consuming world RNG.
+                double phase=Math.floorMod(l.getGameTime()+p.getId()*31L,720L)*(Math.PI/360.0);
+                for(int i=0;i<4;i++){
+                    double a=phase+i*Math.PI*.5;
+                    l.sendParticles(p,ParticleTypes.SNOWFLAKE,false,false,p.getX()+6*Math.cos(a),
+                        p.getY()+1.6+(i%2)*.9,p.getZ()+6*Math.sin(a),2,.35,.55,.35,.022);
+                }
             }
             return;
         }
         if(active==Event.ECLIPSE){
-            if(l.canSeeSky(p.blockPosition().above()))
-                l.sendParticles(p,ParticleTypes.SOUL_FIRE_FLAME,false,false,p.getX(),p.getY()+1,p.getZ(),6,2,.65,2,.01);
+            if(l.canSeeSky(p.blockPosition().above())){
+                // Cosmetic eclipse only: reuse the existing custom frost sprite away from the camera.
+                // Same maximum six particles/player per 40 ticks; no extra RNG or chunks.
+                double phase=Math.floorMod(l.getGameTime()+p.getId()*31L,720L)*(Math.PI/360.0);
+                for(int i=0;i<3;i++){
+                    double a=phase+i*Math.PI*2/3;
+                    l.sendParticles(p,com.agartha.particle.AgarthaParticles.FROST_SPARK.get(),false,false,p.getX()+5*Math.cos(a),
+                        p.getY()+1.6+(i%2)*.7,p.getZ()+5*Math.sin(a),2,.35,.4,.35,.012);
+                }
+            }
             if(!defense&&SunDefense.nearGate(p)){
                 Ledger d=l.getDataStorage().computeIfAbsent(Ledger.TYPE);d.ensure(s.epoch());
                 if(!d.has(10)&&SunDefense.natural(p,8,266,l.getServer().overworld().getGameTime()+Math.min(600,s.remaining())))d.mark(10);
@@ -136,7 +152,8 @@ public final class SunEvents {
             BlockPos source=new BlockPos(bx+dx,y,bz+dz);
             if(!SunArena.loaded(l,source))continue;
             var state=l.getBlockState(source);
-            if(!state.is(AgarthaBlocks.LANTERN.get())&&!state.is(Blocks.LANTERN)&&!state.is(Blocks.OCHRE_FROGLIGHT))continue;
+            if(!state.is(AgarthaBlocks.LANTERN.get())&&!state.is(Blocks.LANTERN)&&!state.is(Blocks.OCHRE_FROGLIGHT)
+                &&!state.is(DecorBlocks.SOLAR_LIGHT.get())&&!state.is(DecorBlocks.SUN_CAGE_LANTERN.get()))continue;
             var m=AgarthaFauna.AURORA_FIREFLY.get().create(l,EntitySpawnReason.EVENT);
             if(m==null)return false;
             m.setPos(source.getX()+.5,source.getY()+1.6,source.getZ()+.5);

@@ -32,7 +32,9 @@
       "agartha:frontier_trail"
     ],
     [
-      "agartha:frontier_decor"
+      "agartha:frontier_decor",
+      "agartha:wild_discoveries",
+      "agartha:wild_fauna"
     ]
   ],
   "has_precipitation": true,
